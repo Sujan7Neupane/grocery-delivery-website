@@ -20,6 +20,7 @@ import toast from "react-hot-toast";
 import { useRouter } from "next/navigation";
 import Input from "./ui/Input";
 import Button from "./ui/Button";
+import { signIn } from "next-auth/react";
 
 type RegisterFormProps = {
   prevStep: (step: number) => void;
@@ -131,6 +132,7 @@ const RegisterForm = ({ prevStep }: RegisterFormProps) => {
         </div>
 
         <button
+          onClick={() => signIn("google")}
           type="button"
           className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-gray-200 py-3.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
         >

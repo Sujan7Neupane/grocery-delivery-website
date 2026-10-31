@@ -1,6 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
-import googleImage from "@/assets/google-logo.png";
 import LoginForm from "../components/LoginForm";
 
 const LoginPage = () => {
@@ -15,20 +13,6 @@ const LoginPage = () => {
         </div>
 
         <LoginForm />
-
-        <div className="my-8 flex items-center gap-4">
-          <div className="h-px flex-1 bg-gray-200" />
-          <span className="text-sm text-gray-400">OR</span>
-          <div className="h-px flex-1 bg-gray-200" />
-        </div>
-
-        <button
-          type="button"
-          className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-gray-200 py-3.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
-        >
-          <Image width={20} height={20} src={googleImage} alt="Google" />
-          Continue with Google
-        </button>
 
         <p className="mt-9 text-center text-sm text-gray-500">
           Don't have an account?{" "}

@@ -4,9 +4,10 @@ interface IUser {
   _id?: mongoose.Types.ObjectId;
   name: string;
   email: string;
-  password: string;
+  password?: string;
   mobileNum?: string;
   role: "USER" | "DELIVERYGUY" | "ADMIN";
+  image?: string;
 }
 
 const userSchema = new mongoose.Schema<IUser>(
@@ -26,7 +27,7 @@ const userSchema = new mongoose.Schema<IUser>(
     },
     password: {
       type: String,
-      required: true,
+      required: false,
     },
     mobileNum: {
       type: String,
@@ -35,6 +36,9 @@ const userSchema = new mongoose.Schema<IUser>(
       type: String,
       enum: ["USER", "DELIVERYGUY", "ADMIN"],
       default: "USER",
+    },
+    image: {
+      type: String,
     },
   },
   { timestamps: true },

@@ -1,6 +1,8 @@
 import NextAuth from "next-auth";
 import bcrypt from "bcryptjs";
 import Credentials from "next-auth/providers/credentials";
+import GoogleProvider from "next-auth/providers/google";
+
 import { dbConnect } from "./lib/dbConnect";
 import { User } from "./app/(backend)/models/user.models";
 
@@ -51,9 +53,33 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
         };
       },
     }),
+    GoogleProvider({
+      clientId: process.env.GOOGLE_CLIENT_ID,
+      clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+    }),
   ],
 
   callbacks: {
+    // google callbacks
+    async signIn({ user, account }) {
+      if (account?.provider == "google") {
+        await dbConnect();
+        let dbUser = await User.findOne({ email: user.email });
+
+        if (!dbUser) {
+          dbUser = await User.create({
+            name: user.name,
+            email: user.email,
+            image: user.image,
+          });
+        }
+
+        user.id = dbUser._id.toString();
+        user.role = dbUser.role;
+      }
+      return true;
+    },
+
     // insert user data into token here
     jwt({ token, user }) {
       if (user) {
@@ -81,7 +107,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
   },
   session: {
     strategy: "jwt",
-    maxAge: 10 * 24 * 60 * 60 * 1000,
+    maxAge: 10 * 24 * 60 * 60,
   },
   secret: process.env.AUTH_SECRET,
 });

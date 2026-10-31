@@ -10,6 +10,8 @@ import { getErrorMessage } from "../../../lib/getApiError";
 import toast from "react-hot-toast";
 import Input from "./ui/Input";
 import Button from "./ui/Button";
+import Image from "next/image";
+import googleImage from "@/assets/google-logo.png";
 
 type LoginFormData = {
   email: string;
@@ -21,7 +23,7 @@ const LoginForm = () => {
 
   const router = useRouter();
   const session = useSession();
-  //   console.log(session);
+  // console.log(session);
 
   const {
     register,
@@ -85,6 +87,21 @@ const LoginForm = () => {
         <Button type="submit" disabled={!isValid} isLoading={isSubmitting}>
           {isSubmitting ? "Logging in..." : "Login"}
         </Button>
+
+        <div className="my-8 flex items-center gap-4">
+          <div className="h-px flex-1 bg-gray-200" />
+          <span className="text-sm text-gray-400">OR</span>
+          <div className="h-px flex-1 bg-gray-200" />
+        </div>
+
+        <button
+          onClick={() => signIn("google")}
+          type="button"
+          className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-gray-200 py-3.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
+        >
+          <Image width={20} height={20} src={googleImage} alt="Google" />
+          Continue with Google
+        </button>
       </form>
     </div>
   );

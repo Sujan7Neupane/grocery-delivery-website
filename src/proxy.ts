@@ -1,0 +1,41 @@
+import { NextRequest, NextResponse } from "next/server";
+import { getToken } from "next-auth/jwt";
+
+export async function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+  //   console.log(pathname);
+
+  //   anyone can visit
+  const publicRoutes = [
+    "/login",
+    "/register",
+    "/api/auth",
+    "/favicon.ico",
+    "/_next",
+  ];
+
+  //   no checks or block for public routes
+  if (publicRoutes.some((path) => pathname.startsWith(path))) {
+    return NextResponse.next();
+  }
+
+  //   token useCase = check user authentication + block from protected route
+  const token = await getToken({
+    req: request,
+    secret: process.env.AUTH_SECRET,
+  });
+  console.log(token);
+
+  if (!token) {
+    //token xaina = login ma redirect
+    const loginUrl = new URL("/login", request.url);
+    loginUrl.searchParams.set("callbackUrl", request.url); //remembers where the user wanted to go before being redirected to login, so they can return there after successfully logging in.
+    // console.log(loginUrl);
+    return NextResponse.redirect(loginUrl);
+  }
+  return NextResponse.next(); //If no token
+}
+
+export const config = {
+  matcher: ["/((?!api|_next/static|_next/image|favicon.ico|.*\\..*).*)"],
+};

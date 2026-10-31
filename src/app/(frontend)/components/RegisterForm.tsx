@@ -2,15 +2,7 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import {
-  ArrowLeft,
-  Eye,
-  EyeOff,
-  Loader2,
-  Lock,
-  Mail,
-  User,
-} from "lucide-react";
+import { ArrowLeft, Lock, Mail, User } from "lucide-react";
 import Image from "next/image";
 import axios from "axios";
 import googleImage from "@/assets/google-logo.png";
@@ -132,7 +124,7 @@ const RegisterForm = ({ prevStep }: RegisterFormProps) => {
         </div>
 
         <button
-          onClick={() => signIn("google")}
+          onClick={() => signIn("google", { callbackUrl: "/" })}
           type="button"
           className="flex w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-gray-200 py-3.5 text-sm font-medium text-gray-700 transition hover:bg-gray-50"
         >

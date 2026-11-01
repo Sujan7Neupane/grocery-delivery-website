@@ -1,9 +1,9 @@
 "use client";
 
-import { forwardRef, useState } from "react";
+import { forwardRef, InputHTMLAttributes, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
 
-type InputProps = {
+type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   icon?: React.ReactNode;
   error?: string;
   type?: string;

@@ -9,9 +9,10 @@ import { UserRound, Bike, ArrowRight, Phone } from "lucide-react";
 import Input from "./ui/Input";
 import Button from "./ui/Button";
 import { getErrorMessage } from "../../../lib/getApiError";
+import { useSession } from "next-auth/react";
 
 type ProfileFormData = {
-  role: "USER" | "DELIVERY_BOY" | "";
+  role: "USER" | "DELIVERYGUY" | "";
   mobileNum: string;
 };
 
@@ -22,7 +23,7 @@ const roles = [
     icon: <UserRound size={30} className="text-gray-600" />,
   },
   {
-    id: "DELIVERY_BOY",
+    id: "DELIVERYGUY",
     label: "Delivery Service",
     icon: <Bike size={30} className="text-gray-600" />,
   },
@@ -31,6 +32,7 @@ const roles = [
 export default function ProfileCompletion() {
   const router = useRouter();
 
+  const { update } = useSession();
   const {
     register,
     handleSubmit,
@@ -50,6 +52,9 @@ export default function ProfileCompletion() {
   const handleProfileData = async (data: ProfileFormData) => {
     try {
       await axios.post("/api/user/profile-completion", data);
+
+      //updating session role
+      await update({ role: data.role });
 
       toast.success("Registration completed successfully!");
       router.push("/");

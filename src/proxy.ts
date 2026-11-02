@@ -33,6 +33,19 @@ export async function proxy(request: NextRequest) {
     // console.log(loginUrl);
     return NextResponse.redirect(loginUrl);
   }
+
+  // Sepecific api access to specific user eg: admin only /api/admin
+  const role = token.role;
+  if (pathname.startsWith("/user") && role !== "USER") {
+    return NextResponse.redirect(new URL("/unauthorized", request.url));
+  }
+  if (pathname.startsWith("/delivery") && role !== "DELIVERYGUY") {
+    return NextResponse.redirect(new URL("/unauthorized", request.url));
+  }
+  if (pathname.startsWith("/admin") && role !== "ADMIN") {
+    return NextResponse.redirect(new URL("/unauthorized", request.url));
+  }
+
   return NextResponse.next(); //If no token
 }
 

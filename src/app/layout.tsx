@@ -3,6 +3,8 @@ import { Poppins } from "next/font/google";
 import "./globals.css";
 import Provider from "../lib/Provider";
 import { Toaster } from "react-hot-toast";
+import StoreProvider from "../redux/StoreProvider";
+import CurrentUserLoader from "./(frontend)/components/CurrentUserLoader";
 
 const poppins = Poppins({
   variable: "--font-poppins",
@@ -21,8 +23,12 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="en" className={`${poppins.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans  bg-[#FAF8F1]">
         <Provider>
-          {children}
-          <Toaster position="top-center" />
+          <StoreProvider>
+            {/* current logged-in user */}
+            <CurrentUserLoader />
+            {children}
+            <Toaster position="top-center" />
+          </StoreProvider>
         </Provider>
       </body>
     </html>

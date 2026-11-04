@@ -29,16 +29,14 @@ import Image from "next/image";
 import { signOut } from "next-auth/react";
 import Button from "./ui/Button";
 import Input from "./ui/Input";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../redux/store";
 
-const Navbar = ({
-  user,
-  cartCount = 0,
-}: {
-  user: IUser;
-  cartCount?: number;
-}) => {
+const Navbar = ({ user }: { user: IUser }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showAdminMenu, setShowAdminMenu] = useState(false);
+  const { cartData } = useSelector((state: RootState) => state.cart);
+  console.log(cartData);
 
   return (
     <nav className="w-full border-b border-gray-200 bg-white">
@@ -65,13 +63,13 @@ const Navbar = ({
           <div className="col-start-2 row-start-1 flex min-w-0 items-center justify-end gap-3 md:col-start-3">
             {user.role === "USER" && (
               <Link
-                href="/cart"
+                href="/user/cart"
                 className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-orange-500 text-white hover:bg-orange-600"
               >
                 <ShoppingCart size={20} />
-                {cartCount > 0 && (
+                {cartData.length > 0 && (
                   <span className="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full border-2 border-white bg-green-600 px-1 text-xs font-semibold text-white">
-                    {cartCount}
+                    {cartData.length}
                   </span>
                 )}
               </Link>

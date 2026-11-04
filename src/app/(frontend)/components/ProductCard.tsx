@@ -1,14 +1,14 @@
-import { ShoppingCart } from "lucide-react";
 import Image from "next/image";
-import Button from "./ui/Button";
+import AddToCartButton from "./client/AddToCartButton";
 
 type Product = {
-  _id: string;
+  _id?: string;
   name: string;
-  category: { name: String };
+  category: { name: string };
   price: number;
   unit: string;
   image: string;
+  quantity: number;
 };
 
 type ProductCardProps = {
@@ -17,6 +17,14 @@ type ProductCardProps = {
 
 const ProductCard = ({ product }: ProductCardProps) => {
   //   console.log(product);
+  const cartProduct = {
+    _id: String(product._id),
+    name: product.name,
+    category: { name: product.category.name },
+    price: product.price,
+    unit: product.unit,
+    image: product.image,
+  };
 
   return (
     <div className="group flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-2xl bg-white shadow-md shadow-gray-200/80 ring-1 ring-black/5 transition-all duration-300 hover:-translate-y-1 hover:shadow-xl hover:shadow-orange-200/60">
@@ -46,13 +54,7 @@ const ProductCard = ({ product }: ProductCardProps) => {
           </p>
         </div>
 
-        <Button
-          type="button"
-          className="mt-3 flex w-full cursor-pointer items-center justify-center gap-2 rounded-full border border-orange-500 px-4 py-2 text-sm font-medium text-orange-500 transition-colors hover:bg-orange-500 hover:text-white lg:w-auto lg:self-end"
-        >
-          <ShoppingCart size={16} />
-          Add to cart
-        </Button>
+        <AddToCartButton product={cartProduct} />
       </div>
     </div>
   );

@@ -171,12 +171,12 @@ const CartPage = () => {
 
               <div className="my-5 border-t border-gray-200" />
 
-              <Button
-                type="button"
-                className="mt-6 w-full rounded-full bg-orange-600 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-orange-700 cursor-pointer"
+              <Link
+                href="/user/checkout"
+                className="mt-6 block w-full rounded-full bg-orange-600 px-5 py-3 text-center text-sm font-semibold text-white transition-colors hover:bg-orange-700"
               >
                 Proceed to Checkout
-              </Button>
+              </Link>
 
               <Link
                 href="/"

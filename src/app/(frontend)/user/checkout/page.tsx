@@ -1,0 +1,110 @@
+"use client";
+
+import Link from "next/link";
+import { ArrowLeft, CreditCard, Truck } from "lucide-react";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../../../../redux/store";
+import CheckoutForm from "../../components/CheckoutForm";
+import { setPaymentMethod } from "../../../../redux/slices/cartSlice";
+
+const CheckoutPage = () => {
+  const dispatch = useDispatch<AppDispatch>();
+  const { cartData, itemPrice, totalPrice, shippingCharge, paymentMethod } =
+    useSelector((state: RootState) => state.cart);
+
+  return (
+    <div className="min-h-screen bg-gray-50 px-4 py-8">
+      <div className="mx-auto max-w-7xl">
+        <Link
+          href="/user/cart"
+          className="mb-6 inline-flex items-center gap-2 font-medium text-orange-600 hover:text-orange-700"
+        >
+          <ArrowLeft size={18} />
+          Back to Cart
+        </Link>
+
+        <h1 className="mb-8 text-center text-3xl font-bold text-orange-600">
+          Checkout Page
+        </h1>
+
+        <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
+          <div className="rounded-2xl bg-white p-6 shadow-sm">
+            <CheckoutForm cartData={cartData} />
+          </div>
+
+          <div className="space-y-6 rounded-2xl bg-white p-6 shadow-sm">
+            <div>
+              <h2 className="mb-4 text-lg font-semibold text-gray-800">
+                Payment Method
+              </h2>
+
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={() => dispatch(setPaymentMethod("esewa"))}
+                  className={`flex w-full items-center gap-3 rounded-lg border p-4 text-left transition cursor-pointer ${
+                    paymentMethod === "esewa"
+                      ? "border-orange-500 bg-orange-50"
+                      : "border-gray-300"
+                  }`}
+                >
+                  <CreditCard size={20} className="text-orange-600" />
+                  <span className="font-medium text-gray-700">
+                    Pay Online (Esewa)
+                  </span>
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => dispatch(setPaymentMethod("cod"))}
+                  className={`flex w-full items-center gap-3 rounded-lg border p-4 text-left transition cursor-pointer ${
+                    paymentMethod === "cod"
+                      ? "border-orange-500 bg-orange-50"
+                      : "border-gray-300"
+                  }`}
+                >
+                  <Truck size={20} className="text-orange-600" />
+                  <span className="font-medium text-gray-700">
+                    Cash on Delivery
+                  </span>
+                </button>
+              </div>
+            </div>
+
+            <hr className="border-gray-200" />
+
+            <div className="flex justify-between text-gray-600">
+              <span>Subtotal</span>
+              <span>Rs. {itemPrice.toFixed(2)}</span>
+            </div>
+
+            <div className="flex justify-between text-gray-600">
+              <span>Delivery Fee</span>
+              <span>Rs. {shippingCharge.toFixed(2)}</span>
+            </div>
+
+            <hr className="border-gray-200" />
+
+            <div className="flex justify-between text-lg font-bold text-gray-800">
+              <span>Grand Total</span>
+              <span className="text-orange-600">
+                Rs. {totalPrice.toFixed(2)}
+              </span>
+            </div>
+
+            <button
+              type="submit"
+              form="checkout-form"
+              disabled={cartData.length === 0 || !paymentMethod}
+              className="w-full rounded-full bg-orange-600 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              Place Order
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default CheckoutPage;

@@ -5,6 +5,7 @@ import Provider from "../lib/Provider";
 import { Toaster } from "react-hot-toast";
 import StoreProvider from "../redux/StoreProvider";
 import CurrentUserLoader from "./(frontend)/components/CurrentUserLoader";
+import "leaflet/dist/leaflet.css";
 
 const poppins = Poppins({
   variable: "--font-poppins",

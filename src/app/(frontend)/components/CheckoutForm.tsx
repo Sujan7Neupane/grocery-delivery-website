@@ -1,17 +1,25 @@
 "use client";
 
 import { useDispatch, useSelector } from "react-redux";
-import {
-  CartItem,
-  setShippingAddress,
-  ShippingAddress,
-} from "../../../redux/slices/cartSlice";
+import { CartItem, setShippingAddress } from "../../../redux/slices/cartSlice";
 import { RootState } from "../../../redux/store";
 import { useEffect, useState } from "react";
 import LocationViewer from "./LocationViewerWrapper";
 import { Loader2 } from "lucide-react";
 
-const CheckoutForm = ({ cartData }: { cartData: CartItem[] }) => {
+type CheckoutFormProps = {
+  cartData: CartItem[];
+  position: [number, number] | null;
+  setPosition: (position: [number, number] | null) => void;
+  onSubmit: () => void;
+};
+
+const CheckoutForm = ({
+  cartData,
+  setPosition,
+  position,
+  onSubmit,
+}: CheckoutFormProps) => {
   const dispatch = useDispatch();
   // console.log(cartData);
   const { userData } = useSelector((state: RootState) => state.user);
@@ -21,7 +29,7 @@ const CheckoutForm = ({ cartData }: { cartData: CartItem[] }) => {
   // console.log("Shipping Address: ", shippingAddress);
 
   //   location longitude and latitude
-  const [position, setPosition] = useState<[number, number] | null>(null);
+  // const [position, setPosition] = useState<[number, number] | null>(null);
 
   //   TODO:location
   // console.log(position);
@@ -47,25 +55,13 @@ const CheckoutForm = ({ cartData }: { cartData: CartItem[] }) => {
 
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-    try {
-      if (!position) {
-        alert("Please select your delivery location on the map.");
-        return;
-      }
 
-      const formData = new FormData(e.currentTarget);
-
-      const shippingAddress: ShippingAddress = {
-        address: String(formData.get("address") ?? ""),
-        city: String(formData.get("city") ?? ""),
-        state: String(formData.get("state") ?? ""),
-        postalCode: String(formData.get("postalCode") ?? ""),
-      };
-
-      dispatch(setShippingAddress(shippingAddress));
-    } catch (error) {
-      console.log(error);
+    if (!position) {
+      alert("Please select your delivery location on the map.");
+      return;
     }
+
+    onSubmit();
   };
 
   const handleSearchQuery = async () => {
@@ -90,7 +86,7 @@ const CheckoutForm = ({ cartData }: { cartData: CartItem[] }) => {
 
   return (
     <>
-      <form onSubmit={handleSubmit} className="space-y-4">
+      <form id="checkout-form" onSubmit={handleSubmit} className="space-y-4">
         <h2 className="text-lg font-semibold text-gray-800">
           Delivery Address
         </h2>
@@ -98,9 +94,17 @@ const CheckoutForm = ({ cartData }: { cartData: CartItem[] }) => {
         <input
           type="text"
           name="name"
-          defaultValue={userData?.name ?? ""}
           placeholder="Full Name"
           required
+          value={userData?.name ?? ""}
+          onChange={(e) =>
+            dispatch(
+              setShippingAddress({
+                ...shippingAddress,
+                fullname: e.target.value,
+              }),
+            )
+          }
           className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500"
         />
         <input

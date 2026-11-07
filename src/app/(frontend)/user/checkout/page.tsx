@@ -6,11 +6,62 @@ import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../../redux/store";
 import CheckoutForm from "../../components/CheckoutForm";
 import { setPaymentMethod } from "../../../../redux/slices/cartSlice";
+import axios from "axios";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 const CheckoutPage = () => {
   const dispatch = useDispatch<AppDispatch>();
-  const { cartData, itemPrice, totalPrice, shippingCharge, paymentMethod } =
-    useSelector((state: RootState) => state.cart);
+  const {
+    cartData,
+    itemPrice,
+    totalPrice,
+    shippingCharge,
+    paymentMethod,
+    shippingAddress,
+  } = useSelector((state: RootState) => state.cart);
+  // console.log(cartData);
+
+  const { userData } = useSelector((state: RootState) => state.user);
+  // console.log("User data:", userData);
+
+  const [position, setPosition] = useState<[number, number] | null>(null);
+
+  const handlePayment = async () => {
+    try {
+      if (paymentMethod === "cod") {
+        const response = await axios.post(`/api/user/order`, {
+          cartItems: cartData.map((item) => ({
+            product: item._id,
+            name: item.name,
+            price: item.price,
+            unit: item.unit,
+            quantity: item.quantity,
+            image: item.image,
+          })),
+          totalAmount: itemPrice,
+          shippingAddress: {
+            fullname: userData?.name || "",
+            fullAddress: shippingAddress.address,
+            city: shippingAddress.city,
+            state: shippingAddress.state,
+            pincode: shippingAddress.postalCode,
+            mobileNum: userData?.mobileNum,
+            latitude: position?.[0],
+            longitude: position?.[1],
+          },
+          paymentMethod,
+        });
+
+        // console.log(response);
+        toast.success("Order placed successfully!");
+      } else {
+        // TODO: online payment - esewa integration
+      }
+    } catch (error) {
+      console.log(error);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8">
@@ -29,7 +80,12 @@ const CheckoutPage = () => {
 
         <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
           <div className="rounded-2xl bg-white p-6 shadow-sm">
-            <CheckoutForm cartData={cartData} />
+            <CheckoutForm
+              cartData={cartData}
+              setPosition={setPosition}
+              position={position}
+              onSubmit={handlePayment}
+            />
           </div>
 
           <div className="space-y-6 rounded-2xl bg-white p-6 shadow-sm">
@@ -96,7 +152,7 @@ const CheckoutPage = () => {
               type="submit"
               form="checkout-form"
               disabled={cartData.length === 0 || !paymentMethod}
-              className="w-full rounded-full bg-orange-600 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50"
+              className="w-full rounded-full bg-orange-600 py-3 font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer"
             >
               Place Order
             </button>

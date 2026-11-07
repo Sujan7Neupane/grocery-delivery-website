@@ -2,6 +2,7 @@ import { createSlice, PayloadAction } from "@reduxjs/toolkit";
 import { updateCart } from "../../lib/cartUtils";
 
 export interface ShippingAddress {
+  fullname: string;
   address: string;
   city: string;
   state: string;
@@ -32,6 +33,7 @@ export interface ICartSlice {
 const initialState: ICartSlice = {
   cartData: [],
   shippingAddress: {
+    fullname: "",
     address: "",
     city: "",
     state: "",
@@ -84,8 +86,11 @@ const cartSlice = createSlice({
         (item) => item._id !== action.payload,
       );
     },
-    setShippingAddress: (state, action: PayloadAction<ShippingAddress>) => {
-      state.shippingAddress = action.payload;
+    setShippingAddress: (
+      state,
+      action: PayloadAction<Partial<ShippingAddress>>,
+    ) => {
+      state.shippingAddress = { ...state.shippingAddress, ...action.payload };
     },
     setPaymentMethod: (state, action: PayloadAction<"esewa" | "cod">) => {
       state.paymentMethod = action.payload;

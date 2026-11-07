@@ -45,6 +45,7 @@ const DraggableMarker = ({
         // dispatch to cartSlice
         dispatch(
           setShippingAddress({
+            fullname: address.fullname,
             address: [address.road, address.suburb || address.neighbourhood]
               .filter(Boolean)
               .join(", "),

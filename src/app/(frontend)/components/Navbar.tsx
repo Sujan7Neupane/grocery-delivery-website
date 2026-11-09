@@ -186,7 +186,7 @@ const Navbar = ({ user }: { user: IUser }) => {
                       </Link>
 
                       <Link
-                        href="/orders"
+                        href="/user/my-orders"
                         onClick={() => setShowDropdown(false)}
                         className="mt-2 flex items-center gap-2 rounded-md px-2 py-2 text-sm text-gray-700 hover:bg-gray-100"
                       >

@@ -9,9 +9,12 @@ import { setPaymentMethod } from "../../../../redux/slices/cartSlice";
 import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
+import { useRouter } from "next/navigation";
+import { initiateEsewaPayment } from "../../../../lib/esewaPayment";
 
 const CheckoutPage = () => {
   const dispatch = useDispatch<AppDispatch>();
+  const router = useRouter();
   const {
     cartData,
     itemPrice,
@@ -29,34 +32,36 @@ const CheckoutPage = () => {
 
   const handlePayment = async () => {
     try {
-      if (paymentMethod === "cod") {
-        const response = await axios.post(`/api/user/order`, {
-          cartItems: cartData.map((item) => ({
-            product: item._id,
-            name: item.name,
-            price: item.price,
-            unit: item.unit,
-            quantity: item.quantity,
-            image: item.image,
-          })),
-          totalAmount: itemPrice,
-          shippingAddress: {
-            fullname: userData?.name || "",
-            fullAddress: shippingAddress.address,
-            city: shippingAddress.city,
-            state: shippingAddress.state,
-            pincode: shippingAddress.postalCode,
-            mobileNum: userData?.mobileNum,
-            latitude: position?.[0],
-            longitude: position?.[1],
-          },
-          paymentMethod,
-        });
+      const response = await axios.post(`/api/user/order`, {
+        cartItems: cartData.map((item) => ({
+          product: item._id,
+          name: item.name,
+          price: item.price,
+          unit: item.unit,
+          quantity: item.quantity,
+          image: item.image,
+        })),
+        totalAmount: itemPrice,
+        shippingAddress: {
+          fullname: userData?.name || "",
+          fullAddress: shippingAddress.address,
+          city: shippingAddress.city,
+          state: shippingAddress.state,
+          pincode: shippingAddress.postalCode,
+          mobileNum: userData?.mobileNum,
+          latitude: position?.[0],
+          longitude: position?.[1],
+        },
+        paymentMethod,
+      });
 
-        // console.log(response);
+      if (paymentMethod === "cod") {
         toast.success("Order placed successfully!");
+        router.push("/user/success-order");
       } else {
-        // TODO: online payment - esewa integration
+        const orderId = response.data._id;
+
+        await initiateEsewaPayment(orderId);
       }
     } catch (error) {
       console.log(error);

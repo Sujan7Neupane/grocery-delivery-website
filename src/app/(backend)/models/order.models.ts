@@ -27,6 +27,8 @@ interface IOrder {
     longitude: number;
   };
 
+  transactionUuid?: string | null;
+
   orderStatus: "pending" | "out of delivery" | "delivered";
 
   createdAt?: Date;
@@ -136,6 +138,11 @@ const orderSchema = new mongoose.Schema<IOrder>(
         "cancelled",
       ],
       default: "pending",
+    },
+
+    transactionUuid: {
+      type: String,
+      default: null,
     },
   },
   { timestamps: true },

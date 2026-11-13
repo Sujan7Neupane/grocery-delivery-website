@@ -93,7 +93,7 @@ const Navbar = ({ user }: { user: IUser }) => {
                     Add Products
                   </Link>
                   <Link
-                    href="/admin/orders"
+                    href="/admin/manage-orders"
                     className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600"
                   >
                     <Package size={17} />
@@ -130,7 +130,7 @@ const Navbar = ({ user }: { user: IUser }) => {
                       </Link>
 
                       <Link
-                        href="/admin/orders"
+                        href="/admin/manage-orders"
                         onClick={() => setShowAdminMenu(false)}
                         className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600"
                       >

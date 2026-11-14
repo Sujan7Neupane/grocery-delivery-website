@@ -1,5 +1,11 @@
+"use client";
+
+import axios from "axios";
 import { ArrowLeft, CalendarDays, Package, ShoppingBag } from "lucide-react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+import toast from "react-hot-toast";
 
 type AdminOrder = {
   _id: string;
@@ -31,6 +37,8 @@ const filters = [
   "cancelled",
 ];
 
+const statusOptions = filters.filter((f) => f !== "all");
+
 const AdminOrders = ({
   orders,
   counts,
@@ -40,6 +48,29 @@ const AdminOrders = ({
   counts: Record<string, number>;
   activeFilter: string;
 }) => {
+  const router = useRouter();
+  const [updatingId, setUpdatingId] = useState<string | null>(null);
+  console.log(updatingId);
+
+  const updateStatus = async (orderId: string, orderStatus: string) => {
+    // setUpdatingId(orderId);
+    try {
+      const response = await axios.patch(
+        `/api/admin/manage-orders/${orderId}`,
+        { orderStatus },
+      );
+      // console.log(response);
+
+      toast.success("Order status updated.");
+
+      router.refresh();
+    } catch (error) {
+      alert("Could not update order status. Please try again.");
+    } finally {
+      setUpdatingId(null);
+    }
+  };
+
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
@@ -107,7 +138,7 @@ const AdminOrders = ({
             <Link
               key={item}
               href={`?status=${item}`}
-              className={`rounded-full px-4 py-2 text-sm font-medium capitalize transition cursor-pointer ${
+              className={`cursor-pointer rounded-full px-4 py-2 text-sm font-medium capitalize transition ${
                 activeFilter === item
                   ? "bg-green-600 text-white"
                   : "border border-gray-200 bg-white text-gray-600 hover:bg-gray-100"
@@ -118,255 +149,158 @@ const AdminOrders = ({
           ))}
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-          <div className="overflow-x-auto">
-            <div className="overflow-hidden rounded-xl border border-gray-100 bg-white shadow-sm">
-              <div className="divide-y divide-gray-100 lg:hidden mb-2">
-                {orders.map((order) => (
-                  <div key={order._id} className="space-y-4 p-4 sm:p-5">
-                    <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <p className="text-xs text-gray-500">Order ID</p>
-                        <p className="font-semibold text-gray-900">
-                          #{order._id.slice(-8)}
-                        </p>
-                      </div>
+        <div>
+          <div className="mb-3 hidden grid-cols-[1fr_1.2fr_1.5fr_1fr_1.2fr_1.2fr] gap-4 px-5 text-xs font-semibold uppercase text-gray-500 lg:grid">
+            <p>Order</p>
+            <p>Customer</p>
+            <p>Items</p>
+            <p>Total</p>
+            <p>Payment</p>
+            <p>Order Status</p>
+          </div>
 
-                      <p className="flex items-center gap-1.5 text-xs text-gray-500">
-                        <CalendarDays size={14} />
-                        {new Date(order.createdAt).toLocaleDateString("en-US", {
-                          year: "numeric",
-                          month: "short",
-                          day: "numeric",
-                        })}
-                      </p>
-                    </div>
-
-                    <div className="rounded-lg bg-gray-50 p-3">
-                      <p className="mb-2 text-xs font-semibold uppercase text-gray-500">
-                        Customer
-                      </p>
-                      <p className="font-semibold text-gray-800">
-                        {order.user.name}
-                      </p>
-                      <p className="mt-1 break-all text-xs text-gray-500">
-                        {order.user.email}
-                      </p>
-                      <p className="mt-1 text-xs text-gray-500">
-                        {order.user.mobileNum || "No phone number"}
-                      </p>
-                    </div>
-
-                    <div>
-                      <p className="mb-3 text-xs font-semibold uppercase text-gray-500">
-                        Ordered Items
-                      </p>
-
-                      <div className="space-y-3">
-                        {order.cartItems.map((item) => (
-                          <div
-                            key={item._id}
-                            className="flex items-start justify-between gap-3"
-                          >
-                            <div className="min-w-0">
-                              <p className="font-medium text-gray-800">
-                                {item.name}
-                              </p>
-                              <p className="mt-1 text-xs text-gray-500">
-                                {item.quantity} {item.unit} × Rs. {item.price}
-                              </p>
-                            </div>
-
-                            <p className="shrink-0 text-sm font-medium text-gray-800">
-                              Rs. {item.quantity * item.price}
-                            </p>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="flex items-center justify-between border-t border-gray-100 pt-3">
-                      <p className="text-sm font-medium text-gray-600">
-                        Total Amount
-                      </p>
-                      <p className="text-lg font-bold text-gray-900">
-                        Rs. {order.totalAmount}
-                      </p>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-3">
-                      <div>
-                        <p className="mb-2 text-xs text-gray-500">Payment</p>
-
-                        <p className="text-sm font-medium text-gray-800">
-                          {order.paymentMethod === "esewa"
-                            ? "eSewa"
-                            : "Cash on Delivery"}
-                        </p>
-
-                        <span
-                          className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                            order.paymentStatus === "paid"
-                              ? "bg-green-100 text-green-700"
-                              : order.paymentStatus === "pending"
-                                ? "bg-yellow-100 text-yellow-700"
-                                : order.paymentStatus === "failed"
-                                  ? "bg-red-100 text-red-700"
-                                  : "bg-gray-100 text-gray-700"
-                          }`}
-                        >
-                          {order.paymentStatus}
-                        </span>
-                      </div>
-
-                      <div>
-                        <p className="mb-2 text-xs text-gray-500">
-                          Order Status
-                        </p>
-
-                        <span
-                          className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-                            order.orderStatus === "delivered"
-                              ? "bg-green-100 text-green-700"
-                              : order.orderStatus === "processing"
-                                ? "bg-blue-100 text-blue-700"
-                                : order.orderStatus === "pending"
-                                  ? "bg-yellow-100 text-yellow-700"
-                                  : order.orderStatus === "out for delivery"
-                                    ? "bg-purple-100 text-purple-700"
-                                    : "bg-red-100 text-red-700"
-                          }`}
-                        >
-                          {order.orderStatus}
-                        </span>
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="hidden overflow-x-auto lg:block">
-                <table className="w-full min-w-250 text-left">
-                  <thead className="border-b border-gray-100 bg-gray-50">
-                    <tr className="text-xs font-semibold uppercase text-gray-500">
-                      <th className="px-5 py-4">Order</th>
-                      <th className="px-5 py-4">Customer</th>
-                      <th className="px-5 py-4">Items</th>
-                      <th className="px-5 py-4">Total</th>
-                      <th className="px-5 py-4">Payment</th>
-                      <th className="px-5 py-4">Order Status</th>
-                    </tr>
-                  </thead>
-
-                  <tbody className="divide-y divide-gray-100">
-                    {orders.map((order) => (
-                      <tr key={order._id} className="text-sm">
-                        <td className="px-5 py-5">
-                          <p className="font-semibold text-gray-900">
-                            #{order._id.slice(-8)}
-                          </p>
-                          <div className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
-                            <CalendarDays size={14} />
-                            {new Date(order.createdAt).toLocaleDateString(
-                              "en-US",
-                              {
-                                year: "numeric",
-                                month: "short",
-                                day: "numeric",
-                              },
-                            )}
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <p className="font-semibold text-gray-800">
-                            {order.user.name}
-                          </p>
-                          <p className="mt-1 text-xs text-gray-500">
-                            {order.user.email}
-                          </p>
-                          <p className="mt-1 text-xs text-gray-500">
-                            {order.user.mobileNum || "No phone number"}
-                          </p>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <div className="space-y-2">
-                            {order.cartItems.map((item) => (
-                              <div key={item._id}>
-                                <p className="font-medium text-gray-800">
-                                  {item.name}
-                                </p>
-                                <p className="text-xs text-gray-500">
-                                  {item.quantity} {item.unit} × Rs. {item.price}
-                                </p>
-                              </div>
-                            ))}
-                          </div>
-                        </td>
-
-                        <td className="px-5 py-5 font-semibold text-gray-900">
-                          Rs. {order.totalAmount}
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <p className="font-medium text-gray-800">
-                            {order.paymentMethod === "esewa"
-                              ? "eSewa"
-                              : "Cash on Delivery"}
-                          </p>
-
-                          <span
-                            className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
-                              order.paymentStatus === "paid"
-                                ? "bg-green-100 text-green-700"
-                                : order.paymentStatus === "pending"
-                                  ? "bg-yellow-100 text-yellow-700"
-                                  : order.paymentStatus === "failed"
-                                    ? "bg-red-100 text-red-700"
-                                    : "bg-gray-100 text-gray-700"
-                            }`}
-                          >
-                            {order.paymentStatus}
-                          </span>
-                        </td>
-
-                        <td className="px-5 py-5">
-                          <span
-                            className={`inline-flex rounded-full px-3 py-1.5 text-xs font-semibold capitalize ${
-                              order.orderStatus === "delivered"
-                                ? "bg-green-100 text-green-700"
-                                : order.orderStatus === "processing"
-                                  ? "bg-blue-100 text-blue-700"
-                                  : order.orderStatus === "pending"
-                                    ? "bg-yellow-100 text-yellow-700"
-                                    : order.orderStatus === "out for delivery"
-                                      ? "bg-purple-100 text-purple-700"
-                                      : "bg-red-100 text-red-700"
-                            }`}
-                          >
-                            {order.orderStatus}
-                          </span>
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-
-              {orders.length === 0 && (
-                <div className="px-6 py-16 text-center">
-                  <ShoppingBag size={48} className="mx-auto text-gray-300" />
-                  <h2 className="mt-4 text-lg font-bold text-gray-800">
-                    No orders found
-                  </h2>
-                  <p className="mt-2 text-sm text-gray-500">
-                    There are no orders under this status.
+          <div className="space-y-4">
+            {orders.map((order) => (
+              <div
+                key={order._id}
+                className="grid gap-4 rounded-xl border border-gray-100 bg-white p-4 text-sm shadow-md transition hover:shadow-lg sm:p-5 lg:grid-cols-[1fr_1.2fr_1.5fr_1fr_1.2fr_1.2fr] lg:items-start"
+              >
+                <div>
+                  <p className="text-xs text-gray-500 lg:hidden">Order ID</p>
+                  <p className="font-semibold text-gray-900">
+                    #{order._id.slice(-8)}
+                  </p>
+                  <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+                    <CalendarDays size={14} />
+                    {new Date(order.createdAt).toLocaleDateString("en-US", {
+                      year: "numeric",
+                      month: "short",
+                      day: "numeric",
+                    })}
                   </p>
                 </div>
-              )}
-            </div>
+
+                <div className="rounded-lg bg-gray-50 p-3 lg:bg-transparent lg:p-0">
+                  <p className="mb-2 text-xs font-semibold uppercase text-gray-500 lg:hidden">
+                    Customer
+                  </p>
+                  <p className="font-semibold text-gray-800">
+                    {order.user.name}
+                  </p>
+                  <p className="mt-1 break-all text-xs text-gray-500">
+                    {order.user.email}
+                  </p>
+                  <p className="mt-1 text-xs text-gray-500">
+                    {order.user.mobileNum || "No phone number"}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-3 text-xs font-semibold uppercase text-gray-500 lg:hidden">
+                    Ordered Items
+                  </p>
+                  <div className="space-y-3 lg:space-y-2">
+                    {order.cartItems.map((item) => (
+                      <div
+                        key={item._id}
+                        className="flex items-start justify-between gap-3"
+                      >
+                        <div className="min-w-0">
+                          <p className="font-medium text-gray-800">
+                            {item.name}
+                          </p>
+                          <p className="mt-1 text-xs text-gray-500">
+                            {item.quantity} {item.unit} × Rs. {item.price}
+                          </p>
+                        </div>
+                        <p className="shrink-0 text-sm font-medium text-gray-800 lg:hidden">
+                          Rs. {item.quantity * item.price}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Total */}
+                <div className="flex items-center justify-between border-t border-gray-100 pt-3 lg:block lg:border-0 lg:pt-0">
+                  <p className="text-sm font-medium text-gray-600 lg:hidden">
+                    Total Amount
+                  </p>
+                  <p className="text-lg font-bold text-gray-900 lg:text-sm lg:font-semibold">
+                    Rs. {order.totalAmount}
+                  </p>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs text-gray-500 lg:hidden">
+                    Payment
+                  </p>
+                  <p className="font-medium text-gray-800">
+                    {order.paymentMethod === "esewa"
+                      ? "eSewa"
+                      : "Cash on Delivery"}
+                  </p>
+                  <span
+                    className={`mt-2 inline-flex rounded-full px-3 py-1 text-xs font-semibold capitalize ${
+                      order.paymentStatus === "paid"
+                        ? "bg-green-100 text-green-700"
+                        : order.paymentStatus === "pending"
+                          ? "bg-yellow-100 text-yellow-700"
+                          : order.paymentStatus === "failed"
+                            ? "bg-red-100 text-red-700"
+                            : "bg-gray-100 text-gray-700"
+                    }`}
+                  >
+                    {order.paymentStatus}
+                  </span>
+                </div>
+
+                <div>
+                  <p className="mb-2 text-xs text-gray-500 lg:hidden">
+                    Order Status
+                  </p>
+                  <select
+                    value={order.orderStatus}
+                    disabled={updatingId === order._id}
+                    onChange={(e) => updateStatus(order._id, e.target.value)}
+                    className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-semibold capitalize outline-none disabled:opacity-50 ${
+                      order.orderStatus === "delivered"
+                        ? "bg-green-100 text-green-700"
+                        : order.orderStatus === "processing"
+                          ? "bg-blue-100 text-blue-700"
+                          : order.orderStatus === "pending"
+                            ? "bg-yellow-100 text-yellow-700"
+                            : order.orderStatus === "out for delivery"
+                              ? "bg-purple-100 text-purple-700"
+                              : "bg-red-100 text-red-700"
+                    }`}
+                  >
+                    {statusOptions.map((status) => (
+                      <option
+                        key={status}
+                        value={status}
+                        className="bg-white text-gray-800"
+                      >
+                        {status}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+            ))}
           </div>
+
+          {orders.length === 0 && (
+            <div className="rounded-xl border border-gray-100 bg-white px-6 py-16 text-center shadow-md">
+              <ShoppingBag size={48} className="mx-auto text-gray-300" />
+              <h2 className="mt-4 text-lg font-bold text-gray-800">
+                No orders found
+              </h2>
+              <p className="mt-2 text-sm text-gray-500">
+                There are no orders under this status.
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>

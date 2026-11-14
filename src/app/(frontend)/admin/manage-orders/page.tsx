@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import AdminOrders from "./AdminOrders";
 
+export const instant = false; //recommended by nextjs docs - uncached data during prerendering or a navigation
+
 const ManageOrders = async ({
   searchParams,
 }: {

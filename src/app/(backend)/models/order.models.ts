@@ -31,6 +31,9 @@ interface IOrder {
 
   orderStatus: "pending" | "out of delivery" | "delivered";
 
+  assignment?: mongoose.Types.ObjectId;
+  assignedDeliveryPerson?: mongoose.Types.ObjectId;
+
   createdAt?: Date;
   updatedAt: Date;
 }
@@ -138,6 +141,17 @@ const orderSchema = new mongoose.Schema<IOrder>(
         "cancelled",
       ],
       default: "pending",
+    },
+
+    assignment: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "DeliveryAssignment",
+      default: null,
+    },
+
+    assignedDeliveryPerson: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
     },
 
     transactionUuid: {

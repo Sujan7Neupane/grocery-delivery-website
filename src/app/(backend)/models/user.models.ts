@@ -8,6 +8,12 @@ interface IUser {
   mobileNum?: string;
   role: "USER" | "DELIVERYGUY" | "ADMIN";
   image?: string;
+  location?: {
+    type: "Point";
+    coordinates: [number, number]; // [longitude, latitude]
+  };
+  socketId: string | null;
+  isOnline: Boolean;
 }
 
 const userSchema = new mongoose.Schema<IUser>(
@@ -40,8 +46,25 @@ const userSchema = new mongoose.Schema<IUser>(
     image: {
       type: String,
     },
+    location: {
+      type: { type: String, enum: ["Point"], default: "Point" }, //point points to certain area and gives the location of nearby
+      coordinates: {
+        type: [Number],
+        default: [0, 0],
+      },
+    },
+    socketId: {
+      type: String,
+      default: null,
+    },
+    isOnline: {
+      type: Boolean,
+      default: false,
+    },
   },
   { timestamps: true },
 );
+
+userSchema.index({ location: "2dsphere" });
 
 export const User = mongoose.models.User || mongoose.model("User", userSchema);

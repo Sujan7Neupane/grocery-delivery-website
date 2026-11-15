@@ -5,9 +5,6 @@ import Link from "next/link";
 import Image from "next/image";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import Button from "./ui/Button";
-import { getSocket } from "../../../lib/socket";
-import { useSelector } from "react-redux";
-import { RootState } from "../../../redux/store";
 
 const slides = [
   {
@@ -34,16 +31,6 @@ const slides = [
 
 const HeroSection = () => {
   const [currentSlide, setCurrentSlide] = useState(0);
-
-  const { userData } = useSelector((state: RootState) => state.user);
-
-  console.log(userData);
-
-  useEffect(() => {
-    let socket = getSocket();
-    // console.log(socket);
-    socket.emit("identity", userData?._id);
-  }, [userData?._id]);
 
   const slide = slides[currentSlide];
   const lastIndex = slides.length - 1;

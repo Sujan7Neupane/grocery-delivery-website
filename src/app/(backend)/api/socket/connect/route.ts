@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
         socketId,
         isOnline: true,
       },
-      { new: true },
+      { returnDocument: "after" },
     );
 
     if (!user) {

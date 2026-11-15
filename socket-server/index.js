@@ -31,6 +31,30 @@ io.on("connection", (socket) => {
     }
   });
 
+  socket.on("update-location", async ({ userId, latitude, longitude }) => {
+    if (!userId) return;
+
+    console.log(userId, latitude, longitude);
+
+    try {
+      const location = {
+        type: "Point",
+        coordinates: [longitude, latitude],
+      };
+
+      await axios.post(
+        `${process.env.NEXT_BASE_URL}/api/socket/update-location`,
+        {
+          userId,
+          location,
+        },
+      );
+    } catch (err) {
+      console.error("location update:", err.response?.status, err.message);
+      // console.log(err);
+    }
+  });
+
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.id);
   });

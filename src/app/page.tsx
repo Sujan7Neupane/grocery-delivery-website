@@ -7,6 +7,7 @@ import Navbar from "./(frontend)/components/Navbar";
 import UserPage from "./(frontend)/pages/UserPage";
 import DeliveryPage from "./(frontend)/pages/DeliveryPage";
 import AdminPage from "./(frontend)/pages/AdminPage";
+import GeoUpdater from "./(frontend)/components/GeoUpdater";
 
 export default async function Home() {
   const session = await auth();
@@ -34,6 +35,7 @@ export default async function Home() {
   return (
     <>
       <Navbar user={formattedUser} />
+      <GeoUpdater userId={formattedUser._id} />
       {user.role === "USER" ? (
         <UserPage />
       ) : user.role === "DELIVERYGUY" ? (

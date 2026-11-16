@@ -50,7 +50,7 @@ const userSchema = new mongoose.Schema<IUser>(
       type: { type: String, enum: ["Point"], default: "Point" }, //point points to certain area and gives the location of nearby
       coordinates: {
         type: [Number],
-        default: [0, 0],
+        default: undefined,
       },
     },
     socketId: {

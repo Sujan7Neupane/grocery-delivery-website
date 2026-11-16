@@ -59,15 +59,13 @@ const AdminOrders = ({
         `/api/admin/manage-orders/${orderId}`,
         { orderStatus },
       );
-      // console.log(response);
+      console.log(response.data);
 
       toast.success("Order status updated.");
 
       router.refresh();
     } catch (error) {
-      alert("Could not update order status. Please try again.");
-    } finally {
-      setUpdatingId(null);
+      toast.error("Could not update order status. Please try again.");
     }
   };
 

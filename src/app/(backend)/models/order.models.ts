@@ -29,7 +29,12 @@ interface IOrder {
 
   transactionUuid?: string | null;
 
-  orderStatus: "pending" | "out of delivery" | "delivered";
+  orderStatus:
+    | "pending"
+    | "processing"
+    | "out for delivery"
+    | "delivered"
+    | "cancelled";
 
   assignment?: mongoose.Types.ObjectId;
   assignedDeliveryPerson?: mongoose.Types.ObjectId;

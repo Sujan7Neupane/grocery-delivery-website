@@ -3,6 +3,7 @@ import { dbConnect } from "../../../../../lib/dbConnect";
 import { auth } from "../../../../../auth";
 import { User } from "../../../models/user.models";
 import { Order } from "../../../models/order.models";
+import emitEventHandler from "../../../../../lib/emitEventHandler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -35,6 +36,8 @@ export async function POST(request: NextRequest) {
       totalAmount,
       shippingAddress,
     });
+
+    await emitEventHandler("new-order", order);
 
     return NextResponse.json(order, { status: 201 });
   } catch (error) {

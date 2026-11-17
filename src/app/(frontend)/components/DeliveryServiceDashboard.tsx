@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Container from "./Container";
 import DeliveryServiceDashboardCard from "./DeliveryServiceDashboardCard";
+import { getSocket } from "../../../lib/socket";
 
 export interface DeliveryAssignment {
   _id: string;
@@ -24,33 +25,54 @@ export interface DeliveryAssignment {
   updatedAt: string;
 }
 
-const DeliveryServiceDashboard = () => {
+const DeliveryServiceDashboard = ({ userId }: { userId: string }) => {
   const [assignments, setAssignments] = useState<DeliveryAssignment[]>([]);
   const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    const fetchAssignments = async () => {
-      try {
-        const response = await fetch("/api/delivery/fetch-assignments");
-        // console.log(response);
-
-        if (!response.ok) {
-          throw new Error("Failed to fetch assignments");
-        }
-
-        const data = await response.json();
-        // console.log(data);
-
-        setAssignments(data);
-      } catch (error) {
-        console.error("Error fetching assignments:", error);
-      } finally {
-        setLoading(false);
+  const fetchAssignments = useCallback(async () => {
+    try {
+      const response = await fetch("/api/delivery/fetch-assignments");
+      if (!response.ok) {
+        throw new Error("Failed to fetch assignments");
       }
-    };
 
-    fetchAssignments();
+      const data = await response.json();
+
+      setAssignments(data);
+    } catch (error) {
+      console.error("Error fetching assignments:", error);
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    fetchAssignments();
+  }, [fetchAssignments]);
+
+  // live updates
+  useEffect(() => {
+    const socket = getSocket();
+
+    const onConnect = () => {
+      console.log("Socket connected:", socket.id);
+      socket.emit("identity", userId);
+    };
+    const onError = (e: Error) =>
+      console.log("Socket connection error:", e.message);
+
+    socket.on("connect", onConnect);
+    socket.on("connect_error", onError);
+    socket.on("new-assignment", fetchAssignments);
+
+    if (socket.connected) onConnect();
+
+    return () => {
+      socket.off("connect", onConnect);
+      socket.off("connect_error", onError);
+      socket.off("new-assignment", fetchAssignments);
+    };
+  }, [fetchAssignments, userId]);
 
   if (loading) {
     return <div>Loading assignments...</div>;

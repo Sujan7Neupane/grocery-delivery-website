@@ -8,6 +8,7 @@ const port = process.env.PORT || 4000;
 
 const app = express();
 const server = http.createServer(app);
+app.use(express.json());
 
 const io = new Server(server, {
   cors: {
@@ -58,6 +59,29 @@ io.on("connection", (socket) => {
   socket.on("disconnect", () => {
     console.log("User disconnected:", socket.id);
   });
+});
+
+// 1. sending to specific id using socketId
+// 2. event and data to send
+
+// socketId -	Identifies which connected client should receive the event
+// event -	Name of the Socket.IO event
+// data -	Information we want to send
+
+//handled inside lib>emitEventHandler
+app.post("/notify", (req, res) => {
+  const { event, data, socketId } = req.body;
+
+  // console.log("Event:", event);
+  // console.log("Target socket:", socketId);
+
+  if (socketId) {
+    io.to(socketId).emit(event, data);
+  } else {
+    io.emit(event, data);
+  }
+
+  return res.status(200).json({ success: true });
 });
 
 server.listen(port, () => {

@@ -3,6 +3,7 @@ import { dbConnect } from "../../../../../../lib/dbConnect";
 import { Order } from "../../../../models/order.models";
 import { User } from "../../../../models/user.models";
 import DeliveryAssignment from "../../../../models/deliveryAssignement.models";
+import emitEventHandler from "../../../../../../lib/emitEventHandler";
 
 export async function PATCH(
   req: Request,
@@ -26,7 +27,8 @@ export async function PATCH(
     order.orderStatus = orderStatus;
 
     // sending notification to delivery services
-    let availableDeliveryPayload: any = [];
+    let availableDeliveryPayload: any[] = [];
+    let availableDeliveryServices: any[] = [];
 
     if (orderStatus === "out for delivery" && !order.assignment) {
       // find nearest and only available delivery person
@@ -47,14 +49,6 @@ export async function PATCH(
         },
       });
 
-      // console.log("Order coords:", { latitude, longitude });
-      // console.log(
-      //   (await User.find({ role: "DELIVERYGUY" })).map((d) => ({
-      //     name: d.name,
-      //     coords: d.location?.coordinates,
-      //   })),
-      // );
-
       // filter out delivery guy who is already delivering the item
       const nearByIds = nearbyDeliveryGuys.map((deli) => deli._id);
 
@@ -71,10 +65,9 @@ export async function PATCH(
         alreadyDeliveringGuys.map((deli) => String(deli)),
       );
 
-      const availableDeliveryServices = nearbyDeliveryGuys.filter(
+      availableDeliveryServices = nearbyDeliveryGuys.filter(
         (d) => !alreadyDeliveringGuysSet.has(String(d._id)),
       );
-
       // console.log("Nearby delivery guys:", nearbyDeliveryGuys.length);
       // console.log("Already delivering:", alreadyDeliveringGuys.length);
       // console.log("Available delivery guys:", availableDeliveryServices.length);
@@ -112,6 +105,31 @@ export async function PATCH(
     }
 
     await order.save();
+
+    // Notify each delivery person who received the assignment
+    for (const deli of availableDeliveryServices) {
+      // console.log("Delivery person:", deli.name);
+      // console.log("Socket ID:", deli.socketId);
+
+      if (!deli.socketId) continue;
+
+      await emitEventHandler(
+        "new-assignment",
+        { assignmentId: String(order.assignment) },
+        deli.socketId,
+      );
+
+      // console.log("Assignment notification sent");
+    }
+
+    // Notify only the customer who owns the order
+    if (order.user?.socketId) {
+      await emitEventHandler(
+        "order-status-update",
+        { orderId: String(order._id), orderStatus: order.orderStatus },
+        order.user.socketId,
+      );
+    }
 
     return NextResponse.json(
       {

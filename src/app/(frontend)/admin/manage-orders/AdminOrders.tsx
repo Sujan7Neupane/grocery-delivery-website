@@ -59,7 +59,7 @@ const AdminOrders = ({
         `/api/admin/manage-orders/${orderId}`,
         { orderStatus },
       );
-      console.log(response.data);
+      // console.log(response.data);
 
       toast.success("Order status updated.");
 
@@ -166,7 +166,7 @@ const AdminOrders = ({
                 <div>
                   <p className="text-xs text-gray-500 lg:hidden">Order ID</p>
                   <p className="font-semibold text-gray-900">
-                    #{order._id.slice(-8)}
+                    #{order._id.slice(-6).toUpperCase()}
                   </p>
                   <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
                     <CalendarDays size={14} />

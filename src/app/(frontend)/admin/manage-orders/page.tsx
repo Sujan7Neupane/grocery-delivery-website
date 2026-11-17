@@ -2,6 +2,7 @@ import { connection } from "next/server";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import AdminOrders from "./AdminOrders";
+import AdminOrdersSocketListener from "../../components/socket/AdminOrdersSocketListener";
 
 export const instant = false; //recommended by nextjs docs - uncached data during prerendering or a navigation
 
@@ -33,11 +34,14 @@ const ManageOrders = async ({
   const data = await response.json();
 
   return (
-    <AdminOrders
-      orders={data.orders}
-      counts={data.counts}
-      activeFilter={status}
-    />
+    <>
+      <AdminOrdersSocketListener />
+      <AdminOrders
+        orders={data.orders}
+        counts={data.counts}
+        activeFilter={status}
+      />
+    </>
   );
 };
 

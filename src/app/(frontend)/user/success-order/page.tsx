@@ -35,7 +35,7 @@ const OrderSuccess = () => {
 
         <div className="flex flex-wrap justify-center gap-3">
           <Link
-            href="/user/orders"
+            href="/user/my-orders"
             className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700"
           >
             <Package size={18} />

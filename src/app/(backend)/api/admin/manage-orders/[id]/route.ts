@@ -16,8 +16,8 @@ export async function PATCH(
 
     const order = await Order.findById(id).populate("user");
 
-    console.log("Order ID:", id);
-    console.log("Found order:", order);
+    // console.log("Order ID:", id);
+    // console.log("Found order:", order);
 
     if (!order) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
@@ -47,13 +47,13 @@ export async function PATCH(
         },
       });
 
-      console.log("Order coords:", { latitude, longitude });
-      console.log(
-        (await User.find({ role: "DELIVERYGUY" })).map((d) => ({
-          name: d.name,
-          coords: d.location?.coordinates,
-        })),
-      );
+      // console.log("Order coords:", { latitude, longitude });
+      // console.log(
+      //   (await User.find({ role: "DELIVERYGUY" })).map((d) => ({
+      //     name: d.name,
+      //     coords: d.location?.coordinates,
+      //   })),
+      // );
 
       // filter out delivery guy who is already delivering the item
       const nearByIds = nearbyDeliveryGuys.map((deli) => deli._id);

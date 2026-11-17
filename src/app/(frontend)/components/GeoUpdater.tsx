@@ -17,7 +17,7 @@ const GeoUpdater = ({ userId }: { userId: string }) => {
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
 
-        console.log("Sending location:", userId, lat, lon);
+        // console.log("Sending location:", userId, lat, lon);
 
         socket.emit("update-location", {
           userId,

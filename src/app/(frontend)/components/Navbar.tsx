@@ -36,7 +36,7 @@ const Navbar = ({ user }: { user: IUser }) => {
   const [showDropdown, setShowDropdown] = useState(false);
   const [showAdminMenu, setShowAdminMenu] = useState(false);
   const { cartData } = useSelector((state: RootState) => state.cart);
-  console.log(cartData);
+  // console.log(cartData);
 
   return (
     <nav className="w-full border-b border-gray-200 bg-white">

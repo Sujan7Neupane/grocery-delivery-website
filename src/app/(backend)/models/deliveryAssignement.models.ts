@@ -1,4 +1,5 @@
 import mongoose from "mongoose";
+import "./order.models";
 
 interface IDeliveryAssignment {
   _id: mongoose.Types.ObjectId;

@@ -12,6 +12,15 @@ export async function GET() {
       return NextResponse.json({ message: "Unauthorized" }, { status: 401 });
     }
 
+    const activeAssignment = await DeliveryAssignment.findOne({
+      assignedTo: session.user.id,
+      assignmentStatus: "assigned",
+    }).populate("orderId", "shippingAddress cartItems totalAmount");
+
+    if (activeAssignment?.orderId) {
+      return NextResponse.json([activeAssignment], { status: 200 });
+    }
+
     const assignments = await DeliveryAssignment.find({
       notifiedDeliveryPersons: session.user.id,
       assignmentStatus: "broadcasted",

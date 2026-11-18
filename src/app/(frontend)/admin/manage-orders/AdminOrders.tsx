@@ -1,7 +1,14 @@
 "use client";
 
 import axios from "axios";
-import { ArrowLeft, CalendarDays, Package, ShoppingBag } from "lucide-react";
+import {
+  ArrowLeft,
+  CalendarDays,
+  Package,
+  Phone,
+  ShoppingBag,
+  UserCheck,
+} from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -24,6 +31,7 @@ type AdminOrder = {
   totalAmount: number;
   paymentStatus: "pending" | "paid" | "failed" | "refunded";
   paymentMethod: "cod" | "esewa";
+  assignedDeliveryPerson?: { name: string; mobileNum?: string } | null;
   orderStatus: string;
   createdAt: string;
 };
@@ -39,6 +47,8 @@ const filters = [
 
 const statusOptions = filters.filter((f) => f !== "all");
 
+const GRID_COLS = "lg:grid-cols-[1fr_1.2fr_1.5fr_1fr_1.2fr_1.5fr]";
+
 const AdminOrders = ({
   orders,
   counts,
@@ -50,22 +60,20 @@ const AdminOrders = ({
 }) => {
   const router = useRouter();
   const [updatingId, setUpdatingId] = useState<string | null>(null);
-  console.log(updatingId);
 
   const updateStatus = async (orderId: string, orderStatus: string) => {
-    // setUpdatingId(orderId);
+    setUpdatingId(orderId);
     try {
-      const response = await axios.patch(
-        `/api/admin/manage-orders/${orderId}`,
-        { orderStatus },
-      );
-      // console.log(response.data);
+      await axios.patch(`/api/admin/manage-orders/${orderId}`, {
+        orderStatus,
+      });
 
       toast.success("Order status updated.");
-
       router.refresh();
     } catch (error) {
       toast.error("Could not update order status. Please try again.");
+    } finally {
+      setUpdatingId(null);
     }
   };
 
@@ -148,7 +156,9 @@ const AdminOrders = ({
         </div>
 
         <div>
-          <div className="mb-3 hidden grid-cols-[1fr_1.2fr_1.5fr_1fr_1.2fr_1.2fr] gap-4 px-5 text-xs font-semibold uppercase text-gray-500 lg:grid">
+          <div
+            className={`mb-3 hidden gap-4 px-5 text-xs font-semibold uppercase text-gray-500 lg:grid ${GRID_COLS}`}
+          >
             <p>Order</p>
             <p>Customer</p>
             <p>Items</p>
@@ -161,7 +171,7 @@ const AdminOrders = ({
             {orders.map((order) => (
               <div
                 key={order._id}
-                className="grid gap-4 rounded-xl border border-gray-100 bg-white p-4 text-sm shadow-md transition hover:shadow-lg sm:p-5 lg:grid-cols-[1fr_1.2fr_1.5fr_1fr_1.2fr_1.2fr] lg:items-start"
+                className={`grid gap-4 rounded-xl border border-gray-100 bg-white p-4 text-sm shadow-md transition hover:shadow-lg sm:p-5 lg:items-start ${GRID_COLS}`}
               >
                 <div>
                   <p className="text-xs text-gray-500 lg:hidden">Order ID</p>
@@ -219,7 +229,6 @@ const AdminOrders = ({
                   </div>
                 </div>
 
-                {/* Total */}
                 <div className="flex items-center justify-between border-t border-gray-100 pt-3 lg:block lg:border-0 lg:pt-0">
                   <p className="text-sm font-medium text-gray-600 lg:hidden">
                     Total Amount
@@ -253,36 +262,73 @@ const AdminOrders = ({
                   </span>
                 </div>
 
-                <div>
-                  <p className="mb-2 text-xs text-gray-500 lg:hidden">
-                    Order Status
-                  </p>
-                  <select
-                    value={order.orderStatus}
-                    disabled={updatingId === order._id}
-                    onChange={(e) => updateStatus(order._id, e.target.value)}
-                    className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-semibold capitalize outline-none disabled:opacity-50 ${
-                      order.orderStatus === "delivered"
-                        ? "bg-green-100 text-green-700"
-                        : order.orderStatus === "processing"
-                          ? "bg-blue-100 text-blue-700"
-                          : order.orderStatus === "pending"
-                            ? "bg-yellow-100 text-yellow-700"
-                            : order.orderStatus === "out for delivery"
-                              ? "bg-purple-100 text-purple-700"
-                              : "bg-red-100 text-red-700"
-                    }`}
-                  >
-                    {statusOptions.map((status) => (
-                      <option
-                        key={status}
-                        value={status}
-                        className="bg-white text-gray-800"
-                      >
-                        {status}
-                      </option>
-                    ))}
-                  </select>
+                <div className="space-y-3">
+                  <div>
+                    <p className="mb-2 text-xs text-gray-500 lg:hidden">
+                      Order Status
+                    </p>
+                    <select
+                      value={order.orderStatus}
+                      disabled={updatingId === order._id}
+                      onChange={(e) => updateStatus(order._id, e.target.value)}
+                      className={`cursor-pointer rounded-full border-0 px-3 py-1.5 text-xs font-semibold capitalize outline-none disabled:opacity-50 ${
+                        order.orderStatus === "delivered"
+                          ? "bg-green-100 text-green-700"
+                          : order.orderStatus === "processing"
+                            ? "bg-blue-100 text-blue-700"
+                            : order.orderStatus === "pending"
+                              ? "bg-yellow-100 text-yellow-700"
+                              : order.orderStatus === "out for delivery"
+                                ? "bg-purple-100 text-purple-700"
+                                : "bg-red-100 text-red-700"
+                      }`}
+                    >
+                      {statusOptions.map((status) => (
+                        <option
+                          key={status}
+                          value={status}
+                          className="bg-white text-gray-800"
+                        >
+                          {status}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+
+                  {order.assignedDeliveryPerson && (
+                    <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+                      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+                        <UserCheck size={14} />
+                        Delivery Partner
+                      </p>
+
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold uppercase text-white">
+                          {order.assignedDeliveryPerson.name?.charAt(0)}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-gray-900">
+                            {order.assignedDeliveryPerson.name}
+                          </p>
+
+                          {order.assignedDeliveryPerson.mobileNum ? (
+                            <a
+                              href={`tel:${order.assignedDeliveryPerson.mobileNum}`}
+                              className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition hover:text-blue-800 hover:underline"
+                            >
+                              <Phone size={12} />
+                              {order.assignedDeliveryPerson.mobileNum}
+                            </a>
+                          ) : (
+                            <p className="mt-0.5 text-xs text-gray-400">
+                              No phone number
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             ))}

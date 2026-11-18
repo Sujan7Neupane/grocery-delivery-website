@@ -21,6 +21,7 @@ export async function GET(req: NextRequest) {
 
     const orders = await Order.find(filter)
       .populate("user", "name email mobileNum")
+      .populate("assignedDeliveryPerson", "name mobileNum")
       .sort({ createdAt: -1 })
       .lean();
 

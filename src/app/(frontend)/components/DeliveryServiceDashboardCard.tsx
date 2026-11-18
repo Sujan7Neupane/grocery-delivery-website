@@ -1,16 +1,25 @@
 import { DeliveryAssignment } from "./DeliveryServiceDashboard";
 import { MapPin, User, Phone, Package } from "lucide-react";
-import Button from "./ui/Button";
+import AssignmentAcceptDecline from "./client/AssignmentAcceptDecline";
 
 interface AssignmentProps {
   assignment: DeliveryAssignment;
+  onAccepted?: () => void;
 }
 
-const DeliveryServiceDashboardCard = ({ assignment }: AssignmentProps) => {
+const DeliveryServiceDashboardCard = ({
+  assignment,
+  onAccepted,
+}: AssignmentProps) => {
   const { orderId: order } = assignment;
+  const isActive = assignment.assignmentStatus === "assigned";
 
   return (
-    <div className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <div
+      className={`rounded-xl border bg-white p-5 shadow-sm transition hover:shadow-md ${
+        isActive ? "border-green-300 ring-1 ring-green-200" : "border-gray-200"
+      }`}
+    >
       <div className="flex flex-col gap-5 lg:flex-row lg:items-center">
         <div className="flex items-center gap-4 lg:w-1/4">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
@@ -28,18 +37,25 @@ const DeliveryServiceDashboardCard = ({ assignment }: AssignmentProps) => {
         <div className="flex-1 space-y-2 lg:border-l lg:border-gray-100 lg:pl-6">
           <div className="flex items-start gap-2">
             <User size={16} className="mt-0.5 shrink-0 text-gray-400" />
-            <div>
-              <p className="text-sm font-medium text-gray-900">
-                {order.shippingAddress.fullname}
-              </p>
-            </div>
+            <p className="text-sm font-medium text-gray-900">
+              {order.shippingAddress.fullname}
+            </p>
           </div>
 
           <div className="flex items-start gap-2">
             <Phone size={16} className="mt-0.5 shrink-0 text-gray-400" />
-            <p className="text-sm text-gray-600">
-              {order.shippingAddress.mobileNum}
-            </p>
+            {isActive ? (
+              <a
+                href={`tel:${order.shippingAddress.mobileNum}`}
+                className="text-sm font-medium text-blue-600 hover:underline"
+              >
+                {order.shippingAddress.mobileNum}
+              </a>
+            ) : (
+              <p className="text-sm text-gray-600">
+                {order.shippingAddress.mobileNum}
+              </p>
+            )}
           </div>
 
           <div className="flex items-start gap-2">
@@ -60,13 +76,16 @@ const DeliveryServiceDashboardCard = ({ assignment }: AssignmentProps) => {
         </div>
 
         <div className="flex gap-3 lg:w-52 lg:border-l lg:border-gray-100 lg:pl-6">
-          <Button className="flex-1 rounded-lg border border-red-200 px-4 py-2.5 text-sm font-semibold text-red-600 transition hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
-            Reject
-          </Button>
-
-          <Button className="flex-1 rounded-lg bg-green-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-green-700 disabled:cursor-not-allowed disabled:opacity-50 cursor-pointer">
-            Accept
-          </Button>
+          {isActive ? (
+            <span className="inline-flex w-full items-center justify-center rounded-lg bg-green-100 px-4 py-2.5 text-sm font-semibold text-green-700">
+              In progress
+            </span>
+          ) : (
+            <AssignmentAcceptDecline
+              assignmentId={assignment._id}
+              onAccepted={onAccepted}
+            />
+          )}
         </div>
       </div>
     </div>

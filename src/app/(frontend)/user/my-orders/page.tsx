@@ -3,6 +3,9 @@ import {
   ChevronRight,
   ShoppingBag,
   ArrowLeft,
+  UserCheck,
+  Phone,
+  MapPin,
 } from "lucide-react";
 import Link from "next/link";
 import { auth } from "@/auth";
@@ -29,6 +32,10 @@ interface SerializedOrder {
   paymentStatus: "pending" | "paid" | "failed";
   paymentMethod: "cod" | "esewa";
   totalAmount: number;
+  assignedDeliveryPerson: {
+    name: string;
+    mobileNum: string;
+  };
   createdAt: string;
   updatedAt: string;
 }
@@ -45,6 +52,7 @@ const MyOrders = async () => {
   const orders: SerializedOrder[] = JSON.parse(
     JSON.stringify(
       await Order.find({ user: session.user.id })
+        .populate("assignedDeliveryPerson", "name mobileNum")
         .sort({ createdAt: -1 })
         .lean(),
     ),
@@ -57,6 +65,9 @@ const MyOrders = async () => {
   const orderDelivered = orders.filter(
     (order) => order.orderStatus === "delivered",
   ).length;
+
+  const isInProgress = (status: string) =>
+    status === "processing" || status === "out for delivery";
   return (
     <>
       <OrderStatusSocketListener userId={session.user.id} />
@@ -157,6 +168,56 @@ const MyOrders = async () => {
                       Payment: {order.paymentStatus}
                     </span>
                   </div>
+                </div>
+
+                <div className="px-2 mt-2">
+                  {order.assignedDeliveryPerson && (
+                    <div className="rounded-xl border border-blue-100 bg-blue-50/60 p-3">
+                      <p className="mb-2 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wide text-blue-700">
+                        <UserCheck size={14} />
+                        Delivery Partner
+                      </p>
+
+                      <div className="flex items-center gap-3">
+                        <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-blue-600 text-sm font-bold uppercase text-white">
+                          {order.assignedDeliveryPerson.name?.charAt(0)}
+                        </div>
+
+                        <div className="min-w-0">
+                          <p className="truncate text-sm font-semibold text-gray-900">
+                            {order.assignedDeliveryPerson.name}
+                          </p>
+
+                          {order.assignedDeliveryPerson.mobileNum ? (
+                            <a
+                              href={`tel:${order.assignedDeliveryPerson.mobileNum}`}
+                              className="mt-0.5 inline-flex items-center gap-1 text-xs font-medium text-blue-600 transition hover:text-blue-800 hover:underline"
+                            >
+                              <Phone size={12} />
+                              {order.assignedDeliveryPerson.mobileNum}
+                            </a>
+                          ) : (
+                            <p className="mt-0.5 text-xs text-gray-400">
+                              No phone number
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex border-t border-gray-100 px-5 py-4">
+                  {isInProgress(order.orderStatus) &&
+                    order.assignedDeliveryPerson && (
+                      <Link
+                        href={`/my-orders/${order._id}/track`}
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600"
+                      >
+                        <MapPin size={16} />
+                        Track Order
+                      </Link>
+                    )}
                 </div>
 
                 <div className="space-y-4 p-5">

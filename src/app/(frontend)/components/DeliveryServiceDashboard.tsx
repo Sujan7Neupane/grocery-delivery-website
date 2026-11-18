@@ -2,8 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Container from "./Container";
-import DeliveryServiceDashboardCard from "./DeliveryServiceDashboardCard";
 import { getSocket } from "../../../lib/socket";
+import axios from "axios";
+import DeliveryServiceDashboardCard from "./DeliveryServiceDashboardCard";
 
 export interface DeliveryAssignment {
   _id: string;
@@ -31,20 +32,18 @@ const DeliveryServiceDashboard = ({ userId }: { userId: string }) => {
 
   const fetchAssignments = useCallback(async () => {
     try {
-      const response = await fetch("/api/delivery/fetch-assignments");
-      if (!response.ok) {
-        throw new Error("Failed to fetch assignments");
-      }
-
-      const data = await response.json();
-
-      setAssignments(data);
+      const response = await axios.get("/api/delivery/fetch-assignments");
+      setAssignments(response.data);
     } catch (error) {
       console.error("Error fetching assignments:", error);
     } finally {
       setLoading(false);
     }
   }, []);
+
+  const activeAssignment = assignments.find(
+    (a) => a.assignmentStatus === "assigned",
+  );
 
   useEffect(() => {
     fetchAssignments();
@@ -81,16 +80,21 @@ const DeliveryServiceDashboard = ({ userId }: { userId: string }) => {
   return (
     <div>
       <Container>
-        <h1 className="text-2xl font-bold">Delivery Dashboard</h1>
+        <h1 className="text-2xl font-bold">
+          {activeAssignment ? "Your Current Delivery" : "Delivery Dashboard"}
+        </h1>
 
         {assignments.length === 0 ? (
-          <p>No delivery assignments available.</p>
+          <p className="mt-5 text-gray-500">
+            No delivery assignments available.
+          </p>
         ) : (
           <div className="mt-5 flex flex-col gap-4">
             {assignments.map((assignment) => (
               <DeliveryServiceDashboardCard
                 key={assignment._id}
                 assignment={assignment}
+                onAccepted={fetchAssignments}
               />
             ))}
           </div>

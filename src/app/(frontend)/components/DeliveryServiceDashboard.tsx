@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Container from "./Container";
 import { getSocket } from "../../../lib/socket";
 import axios from "axios";
@@ -11,6 +11,7 @@ import { RootState } from "../../../redux/store";
 import { LoaderCircle } from "lucide-react";
 
 import dynamic from "next/dynamic";
+import DeliveryPersonChat from "./chatUI/DeliveryPersonChat";
 const LiveMap = dynamic(() => import("./LiveMap"), { ssr: false });
 
 export interface DeliveryAssignment {
@@ -128,11 +129,6 @@ const DeliveryServiceDashboard = () => {
       watchId = navigator.geolocation.watchPosition(
         ({ coords: { latitude, longitude } }) => {
           setDeliveryPersonLocation({ latitude, longitude });
-          socket?.emit("update-location", {
-            userId: userData._id,
-            latitude,
-            longitude,
-          });
         },
         (err) => console.error("Geolocation error:", err.message),
         { enableHighAccuracy: true },
@@ -146,6 +142,17 @@ const DeliveryServiceDashboard = () => {
       if (watchId !== undefined) navigator.geolocation.clearWatch(watchId);
     };
   }, [userData?._id, fetchAssignments, fetchCurrentActiveOrder]);
+
+  useEffect(() => {
+    if (!currentOrder?._id || !deliveryPersonLocaton || !userData?._id) return;
+
+    getSocket().emit("update-location", {
+      userId: userData._id,
+      orderId: currentOrder._id,
+      latitude: deliveryPersonLocaton.latitude,
+      longitude: deliveryPersonLocaton.longitude,
+    });
+  }, [currentOrder?._id, deliveryPersonLocaton, userData?._id]);
 
   const activeAssignment = currentOrder;
   // console.log(activeAssignment);
@@ -179,10 +186,19 @@ const DeliveryServiceDashboard = () => {
               ))}
             </div>
             {userLocation && deliveryPersonLocaton ? (
-              <LiveMap
-                userLocation={userLocation}
-                deliveryPersonLocation={deliveryPersonLocaton}
-              />
+              <>
+                <LiveMap
+                  userLocation={userLocation}
+                  deliveryPersonLocation={deliveryPersonLocaton}
+                />
+
+                {currentOrder && userData?._id && (
+                  <DeliveryPersonChat
+                    orderId={currentOrder._id}
+                    deliveryPersonId={userData._id}
+                  />
+                )}
+              </>
             ) : (
               <div className="mt-6 flex h-87.5 flex-col items-center justify-center gap-3 rounded-xl border bg-white">
                 <LoaderCircle

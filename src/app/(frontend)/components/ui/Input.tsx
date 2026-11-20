@@ -6,17 +6,25 @@ import { Eye, EyeOff } from "lucide-react";
 type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   icon?: React.ReactNode;
   error?: string;
-  type?: string;
-  placeholder?: string;
-  name?: string;
+  wrapperClassName?: string;
 };
 
 const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ icon, error, type = "text", ...props }, ref) => {
+  (
+    {
+      icon,
+      error,
+      type = "text",
+      className = "",
+      wrapperClassName = "",
+      ...props
+    },
+    ref,
+  ) => {
     const [show, setShow] = useState(false);
 
     return (
-      <div>
+      <div className={wrapperClassName}>
         <div className="relative">
           {icon && (
             <span className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400">
@@ -27,7 +35,9 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
           <input
             ref={ref}
             type={type === "password" && show ? "text" : type}
-            className="w-full rounded-xl border border-gray-200 py-3.5 pl-12 pr-12 text-sm outline-none focus:border-orange-600"
+            className={`w-full rounded-xl border border-gray-200 py-3.5 text-sm outline-none focus:border-orange-600 ${
+              icon ? "pl-12" : "pl-4"
+            } ${type === "password" ? "pr-12" : "pr-4"} ${className}`}
             {...props}
           />
 
@@ -35,7 +45,7 @@ const Input = forwardRef<HTMLInputElement, InputProps>(
             <button
               type="button"
               onClick={() => setShow(!show)}
-              className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer"
+              className="absolute right-4 top-1/2 -translate-y-1/2 cursor-pointer text-gray-400"
             >
               {show ? <EyeOff size={20} /> : <Eye size={20} />}
             </button>

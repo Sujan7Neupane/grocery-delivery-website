@@ -17,6 +17,7 @@ const io = new Server(server, {
   },
 });
 
+const lastLocations = new Map();
 io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
@@ -32,28 +33,53 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("update-location", async ({ userId, latitude, longitude }) => {
-    if (!userId) return;
+  socket.on(
+    "update-location",
+    async ({ userId, orderId, latitude, longitude }) => {
+      if (!userId) return;
 
-    console.log(userId, latitude, longitude);
+      if (orderId) {
+        const location = { latitude, longitude };
 
-    try {
-      const location = {
-        type: "Point",
-        coordinates: [longitude, latitude],
-      };
+        lastLocations.set(orderId, location);
 
-      await axios.post(
-        `${process.env.NEXT_BASE_URL}/api/socket/update-location`,
-        {
-          userId,
-          location,
-        },
-      );
-    } catch (err) {
-      console.error("location update:", err.response?.status, err.message);
-      // console.log(err);
+        io.to(orderId).emit("delivery-location", location);
+      }
+
+      try {
+        const location = {
+          type: "Point",
+          coordinates: [longitude, latitude],
+        };
+
+        await axios.post(
+          `${process.env.NEXT_BASE_URL}/api/socket/update-location`,
+          { userId, location },
+        );
+      } catch (err) {
+        console.error("location update:", err.response?.status, err.message);
+      }
+    },
+  );
+
+  // chat feature
+  // making connection with frontend
+  socket.on("chat-connection", (roomId) => {
+    console.log("JOIN room:", roomId);
+
+    socket.join(roomId);
+
+    const lastLocation = lastLocations.get(roomId);
+
+    if (lastLocation) {
+      socket.emit("delivery-location", lastLocation);
     }
+  });
+  // receiving messages from frontend
+  socket.on("send-message", async (message) => {
+    console.log(message);
+    await axios.post(`${process.env.NEXT_BASE_URL}/api/chat/save`, message);
+    io.to(message.roomId).emit("send-message", message); //io.to = send to specific room - between user and delivery
   });
 
   socket.on("disconnect", () => {

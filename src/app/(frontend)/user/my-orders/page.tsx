@@ -211,7 +211,7 @@ const MyOrders = async () => {
                   {isInProgress(order.orderStatus) &&
                     order.assignedDeliveryPerson && (
                       <Link
-                        href={`/my-orders/${order._id}/track`}
+                        href={`/user/my-orders/${order._id}/track`}
                         className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-500 px-4 py-2 text-sm font-semibold text-white transition hover:bg-orange-600"
                       >
                         <MapPin size={16} />

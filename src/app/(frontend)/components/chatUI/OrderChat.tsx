@@ -13,6 +13,8 @@ interface OrderChatProps {
   currentUserId: string;
   title: string;
   otherPersonLabel: string;
+  aiRole: "USER" | "DELIVERYGUY";
+  aiSuggestions: string[];
 }
 
 interface ChatMessage {
@@ -28,16 +30,23 @@ const OrderChat = ({
   currentUserId,
   title,
   otherPersonLabel,
+  aiRole,
+  aiSuggestions,
 }: OrderChatProps) => {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [chatMessages, setChatMessages] = useState<ChatMessage[]>([]);
+  const [aiMessages, setAiMessages] = useState<ChatMessage[]>([]);
   const [text, setText] = useState("");
+  const [chatMode, setChatMode] = useState<"CHAT" | "AI">("CHAT");
+  const [loading, setLoading] = useState(false);
+
+  const messages = chatMode === "AI" ? aiMessages : chatMessages;
 
   useEffect(() => {
     const socket = getSocket();
     socket.emit("chat-connection", orderId);
 
     const onMessage = (message: ChatMessage) => {
-      setMessages((prev) => [...prev, message]);
+      setChatMessages((prev) => [...prev, message]);
     };
 
     socket.on("send-message", onMessage);
@@ -52,7 +61,7 @@ const OrderChat = ({
         const response = await axios.post("/api/chat/get-messages", {
           roomId: orderId,
         });
-        setMessages(response.data);
+        setChatMessages(response.data);
       } catch (error) {
         console.log(error);
       }
@@ -60,23 +69,99 @@ const OrderChat = ({
     fetchMessages();
   }, [orderId]);
 
-  const sendMessage = () => {
-    if (!text.trim()) return;
+  const sendAIMessage = async (message: string) => {
+    if (loading) return;
 
-    const socket = getSocket();
-    socket.emit("send-message", {
-      roomId: orderId,
-      text,
-      senderId: currentUserId,
-      time: new Date().toISOString(),
-    });
+    setLoading(true);
+    setAiMessages((prev) => [
+      ...prev,
+      {
+        roomId: orderId,
+        text: message,
+        senderId: currentUserId,
+        time: new Date().toISOString(),
+      },
+    ]);
+
+    try {
+      const response = await axios.post("/api/chat/ai-chat-suggestions", {
+        message,
+        role: aiRole,
+      });
+
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          roomId: orderId,
+          text: response.data.reply,
+          senderId: "AI",
+          time: new Date().toISOString(),
+        },
+      ]);
+    } catch (error) {
+      console.error("AI Chat Error:", error);
+
+      setAiMessages((prev) => [
+        ...prev,
+        {
+          roomId: orderId,
+          text: "Sorry, the AI assistant is busy. Please try again in a moment.",
+          senderId: "AI",
+          time: new Date().toISOString(),
+        },
+      ]);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const sendMessage = () => {
+    if (!text.trim() || loading) return;
+
+    if (chatMode === "AI") {
+      sendAIMessage(text);
+    } else {
+      getSocket().emit("send-message", {
+        roomId: orderId,
+        text,
+        senderId: currentUserId,
+        time: new Date().toISOString(),
+      });
+    }
+
     setText("");
   };
 
   return (
     <div className="mt-3 flex h-107.5 w-full flex-col rounded-3xl border bg-white p-4 shadow-lg">
-      <h2 className="mb-3 font-bold text-gray-800">{title}</h2>
+      <h2 className="mb-3 font-bold text-gray-800">
+        {chatMode === "AI" ? "AI Assistant" : title}
+      </h2>
       <hr className="text-gray-300" />
+
+      <div className="mb-5 mt-2 flex gap-2">
+        <button
+          onClick={() => setChatMode("CHAT")}
+          className={`rounded-lg px-3 py-2 text-sm ${
+            chatMode === "CHAT"
+              ? "bg-orange-600 text-white"
+              : "bg-gray-100 text-gray-600"
+          }`}
+        >
+          {otherPersonLabel}
+        </button>
+
+        <button
+          onClick={() => setChatMode("AI")}
+          className={`rounded-lg px-3 py-2 text-sm ${
+            chatMode === "AI"
+              ? "bg-orange-600 text-white"
+              : "bg-gray-100 text-gray-600"
+          }`}
+        >
+          AI Assistant
+        </button>
+      </div>
 
       <div className="flex flex-1 flex-col gap-3 overflow-y-auto py-3">
         {messages.length === 0 && (
@@ -84,7 +169,9 @@ const OrderChat = ({
         )}
 
         {messages.map((message, index) => {
-          const isMine = String(message.senderId) === String(currentUserId);
+          const isAI = message.senderId === "AI";
+          const isMine = String(message.senderId) === currentUserId;
+
           const previous = messages[index - 1];
           const showDate =
             !previous ||
@@ -107,14 +194,17 @@ const OrderChat = ({
                 }`}
               >
                 <span className="mb-1 text-xs text-gray-500">
-                  {isMine ? "You" : otherPersonLabel} ·{" "}
+                  {isAI ? "AI Assistant" : isMine ? "You" : otherPersonLabel} ·{" "}
                   {formatTime(message.time)}
                 </span>
+
                 <div
                   className={`rounded-2xl px-3 py-2 text-sm ${
                     isMine
                       ? "rounded-br-sm bg-orange-600 text-white"
-                      : "rounded-bl-sm bg-gray-100 text-gray-800"
+                      : isAI
+                        ? "rounded-bl-sm border border-orange-200 bg-orange-50 text-gray-800"
+                        : "rounded-bl-sm bg-gray-100 text-gray-800"
                   }`}
                 >
                   {message.text}
@@ -125,17 +215,35 @@ const OrderChat = ({
         })}
       </div>
 
+      {chatMode === "AI" && (
+        <div className="mb-3 flex flex-wrap gap-2">
+          {aiSuggestions.map((suggestion) => (
+            <button
+              key={suggestion}
+              onClick={() => sendAIMessage(suggestion)}
+              disabled={loading}
+              className="rounded-full border border-orange-200 px-3 py-1.5 text-xs text-orange-600 hover:bg-orange-50 disabled:opacity-50"
+            >
+              {suggestion}
+            </button>
+          ))}
+        </div>
+      )}
+
       <div className="mt-3 flex w-full gap-2 border-t pt-3">
         <Input
           value={text}
           onChange={(e) => setText(e.target.value)}
           onKeyDown={(e) => e.key === "Enter" && sendMessage()}
-          placeholder="Type a message..."
+          placeholder={
+            chatMode === "AI" ? "Ask the AI assistant..." : "Type a message..."
+          }
           wrapperClassName="flex-1 min-w-0"
           className="bg-gray-100 py-2"
         />
         <Button
           onClick={sendMessage}
+          disabled={loading}
           className="rounded-xl bg-orange-600 p-2 text-white hover:bg-orange-700"
         >
           <Send size={18} />

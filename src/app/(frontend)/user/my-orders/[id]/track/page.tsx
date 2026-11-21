@@ -25,6 +25,13 @@ const TrackOrderPage = () => {
   const [loading, setLoading] = useState(true);
   // console.log(customerId);
 
+  const customerSuggestions = [
+    "How can I track my order?",
+    "How do I cancel an order?",
+    "What payment methods are available?",
+    "How long does delivery take?",
+  ];
+
   useEffect(() => {
     const fetchOrder = async () => {
       try {
@@ -102,14 +109,14 @@ const TrackOrderPage = () => {
         </div>
       )}
 
-      {customerId && (
-        <OrderChat
-          orderId={id}
-          currentUserId={customerId}
-          title="Chat with delivery partner"
-          otherPersonLabel="Delivery partner"
-        />
-      )}
+      <OrderChat
+        orderId={id}
+        currentUserId={customerId}
+        title="Chat with delivery partner"
+        otherPersonLabel="Delivery partner"
+        aiRole="USER"
+        aiSuggestions={customerSuggestions}
+      />
     </Container>
   );
 };

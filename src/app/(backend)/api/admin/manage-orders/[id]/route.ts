@@ -15,7 +15,7 @@ export async function PATCH(
     const { id } = await params;
     const { orderStatus } = await req.json();
 
-    const order = await Order.findById(id).populate("user");
+    const order = await Order.findById(id).populate("user", "socketId");
 
     // console.log("Order ID:", id);
     // console.log("Found order:", order);

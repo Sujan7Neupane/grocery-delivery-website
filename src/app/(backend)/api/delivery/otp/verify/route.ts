@@ -3,6 +3,7 @@ import { dbConnect } from "../../../../../../lib/dbConnect";
 import { auth } from "../../../../../../auth";
 import { Order } from "../../../../models/order.models";
 import DeliveryAssignment from "../../../../models/deliveryAssignement.models";
+import emitEventHandler from "../../../../../../lib/emitEventHandler";
 
 export async function POST(request: NextRequest) {
   try {
@@ -22,7 +23,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const order = await Order.findById(orderId);
+    const order = await Order.findById(orderId).populate("user", "socketId");
 
     if (!order) {
       return NextResponse.json({ message: "Order not found" }, { status: 404 });
@@ -58,7 +59,6 @@ export async function POST(request: NextRequest) {
     order.verifyOtp = true;
     order.paymentStatus = "paid";
     await order.save();
-
     const assignmentResult = await DeliveryAssignment.updateOne(
       {
         orderId,
@@ -72,6 +72,19 @@ export async function POST(request: NextRequest) {
     );
     console.log("assignment updated:", assignmentResult.matchedCount);
 
+    try {
+      if (order.user?.socketId) {
+        await emitEventHandler(
+          "order-status-update",
+          { orderId: String(order._id), orderStatus: order.orderStatus },
+          order.user.socketId,
+        );
+      }
+
+      await emitEventHandler("order-updated", { orderId: String(order._id) });
+    } catch (error) {
+      console.error("Socket notify failed:", error);
+    }
     return NextResponse.json({ message: "Order delivered successfully" });
   } catch (error) {
     console.error("Verify OTP error:", error);

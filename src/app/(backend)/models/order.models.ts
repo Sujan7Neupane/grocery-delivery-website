@@ -39,6 +39,10 @@ interface IOrder {
   assignment?: mongoose.Types.ObjectId;
   assignedDeliveryPerson?: mongoose.Types.ObjectId;
 
+  deliveryOtp: string | null;
+  verifyOtp: Boolean;
+  deliveredAt: Date;
+
   createdAt?: Date;
   updatedAt: Date;
 }
@@ -163,6 +167,16 @@ const orderSchema = new mongoose.Schema<IOrder>(
       type: String,
       default: null,
     },
+
+    deliveryOtp: {
+      type: String,
+      default: null,
+    },
+    verifyOtp: {
+      type: Boolean,
+      default: false,
+    },
+    deliveredAt: { type: Date },
   },
   { timestamps: true },
 );

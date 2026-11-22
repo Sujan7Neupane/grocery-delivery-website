@@ -21,28 +21,30 @@ export async function GET() {
     })
       .populate({
         path: "orderId",
-        select: "items totalPrice orderStatus shippingAddress",
-        populate: {
-          path: "shippingAddress",
-          select: "address city state postalCode position longitude latitude",
-        },
+        select:
+          "cartItems totalAmount orderStatus shippingAddress verifyOtp paymentMethod paymentStatus",
       })
       .lean();
 
     if (!activeAssignment) {
-      return NextResponse.json(
-        { message: "No active assignment found" },
-        { status: 404 },
-      );
+      return NextResponse.json({ order: null });
     }
 
-    return NextResponse.json(
-      {
-        assignmentId: activeAssignment._id,
-        order: activeAssignment.orderId,
+    const order = activeAssignment.orderId as any;
+
+    return NextResponse.json({
+      assignmentId: activeAssignment._id,
+      order: {
+        _id: order._id,
+        cartItems: order.cartItems,
+        totalAmount: order.totalAmount,
+        orderStatus: order.orderStatus,
+        paymentMethod: order.paymentMethod,
+        paymentStatus: order.paymentStatus,
+        shippingAddress: order.shippingAddress,
+        verifyOtp: order.verifyOtp ?? false,
       },
-      { status: 200 },
-    );
+    });
   } catch (error) {
     console.error("GET ACTIVE ASSIGNMENT ERROR:", error);
 

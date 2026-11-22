@@ -5,7 +5,10 @@ import { ArrowLeft, CreditCard, Truck } from "lucide-react";
 import { useDispatch, useSelector } from "react-redux";
 import type { AppDispatch, RootState } from "../../../../redux/store";
 import CheckoutForm from "../../components/CheckoutForm";
-import { setPaymentMethod } from "../../../../redux/slices/cartSlice";
+import {
+  clearCart,
+  setPaymentMethod,
+} from "../../../../redux/slices/cartSlice";
 import axios from "axios";
 import { useState } from "react";
 import toast from "react-hot-toast";
@@ -58,6 +61,7 @@ const CheckoutPage = () => {
       if (paymentMethod === "cod") {
         toast.success("Order placed successfully!");
         router.push("/user/success-order");
+        dispatch(clearCart());
       } else {
         const orderId = response.data._id;
 

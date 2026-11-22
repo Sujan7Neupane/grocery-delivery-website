@@ -11,8 +11,11 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { getSocket } from "../../../../lib/socket";
+import { useSelector } from "react-redux";
+import { RootState } from "../../../../redux/store";
 
 type AdminOrder = {
   _id: string;
@@ -76,6 +79,17 @@ const AdminOrders = ({
       setUpdatingId(null);
     }
   };
+
+  useEffect(() => {
+    const socket = getSocket();
+    const refresh = () => router.refresh();
+
+    socket.on("order-assigned", refresh);
+
+    return () => {
+      socket.off("order-assigned", refresh);
+    };
+  }, [router]);
 
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">

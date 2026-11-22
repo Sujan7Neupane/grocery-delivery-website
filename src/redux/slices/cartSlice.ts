@@ -95,6 +95,12 @@ const cartSlice = createSlice({
     setPaymentMethod: (state, action: PayloadAction<"esewa" | "cod">) => {
       state.paymentMethod = action.payload;
     },
+    clearCart: (state) => {
+      state.cartData = [];
+      state.itemPrice = 0;
+      state.shippingCharge = 0;
+      state.totalPrice = 0;
+    },
   },
 });
 
@@ -105,5 +111,6 @@ export const {
   removeFromCart,
   setShippingAddress,
   setPaymentMethod,
+  clearCart,
 } = cartSlice.actions;
 export default cartSlice.reducer;

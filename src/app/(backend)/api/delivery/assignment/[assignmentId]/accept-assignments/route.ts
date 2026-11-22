@@ -3,6 +3,7 @@ import { dbConnect } from "../../../../../../../lib/dbConnect";
 import { auth } from "../../../../../../../auth";
 import DeliveryAssignment from "../../../../../models/deliveryAssignement.models";
 import { Order } from "../../../../../models/order.models";
+import emitEventHandler from "../../../../../../../lib/emitEventHandler";
 
 export async function POST(
   req: Request,
@@ -63,6 +64,14 @@ export async function POST(
 
     order.assignedDeliveryPerson = deliveryPersonId;
     await order.save();
+
+    await order.populate("assignedDeliveryPerson");
+
+    // socket to update delivery person info in order details of admin and user page
+    await emitEventHandler("order-assigned", {
+      orderId: order._id,
+      assignedDeliveryPerson: order.assignedDeliveryPerson,
+    });
 
     // order lageko lai aarko accept garna nadine
     await DeliveryAssignment.updateMany(

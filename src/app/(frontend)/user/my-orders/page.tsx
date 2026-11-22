@@ -13,6 +13,7 @@ import { dbConnect } from "@/lib/dbConnect";
 import { Order } from "@/app/(backend)/models/order.models";
 import { redirect } from "next/navigation";
 import OrderStatusSocketListener from "../../components/socket/OrderStatusSocketListener";
+import OrderAssignedListener from "../../components/socket/OrderAssignedListener";
 
 type CartItem = {
   _id: string;
@@ -42,8 +43,9 @@ interface SerializedOrder {
 
 const MyOrders = async () => {
   const session = await auth();
+  const userId = session?.user?.id;
 
-  if (!session?.user?.id) {
+  if (!userId) {
     redirect("/login");
   }
 
@@ -51,7 +53,7 @@ const MyOrders = async () => {
 
   const orders: SerializedOrder[] = JSON.parse(
     JSON.stringify(
-      await Order.find({ user: session.user.id })
+      await Order.find({ user: userId })
         .populate("assignedDeliveryPerson", "name mobileNum")
         .sort({ createdAt: -1 })
         .lean(),
@@ -68,9 +70,11 @@ const MyOrders = async () => {
 
   const isInProgress = (status: string) =>
     status === "processing" || status === "out for delivery";
+
   return (
     <>
-      <OrderStatusSocketListener userId={session.user.id} />
+      <OrderStatusSocketListener userId={userId} />
+      <OrderAssignedListener userId={userId} />
       <div className="min-h-screen bg-gray-50 px-4 py-8 sm:px-6 lg:px-8">
         <div className="mx-auto max-w-5xl">
           <Link

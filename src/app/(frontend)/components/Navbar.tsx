@@ -24,6 +24,7 @@ import {
   CirclePlus,
   Menu,
   X,
+  PackagePlus,
 } from "lucide-react";
 import Image from "next/image";
 import { signOut } from "next-auth/react";
@@ -99,6 +100,14 @@ const Navbar = ({ user }: { user: IUser }) => {
                     <Package size={17} />
                     Manage Orders
                   </Link>
+
+                  <Link
+                    href="/admin/manage-products"
+                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600"
+                  >
+                    <PackagePlus size={17} />
+                    Manage Products
+                  </Link>
                 </div>
 
                 <div className="relative lg:hidden">
@@ -136,6 +145,14 @@ const Navbar = ({ user }: { user: IUser }) => {
                       >
                         <Package size={17} />
                         Manage Orders
+                      </Link>
+
+                      <Link
+                        href="/admin/manage-products"
+                        className="flex items-center gap-2 rounded-md px-3 py-2 text-sm text-gray-700 transition-colors hover:bg-orange-50 hover:text-orange-600"
+                      >
+                        <PackagePlus size={17} />
+                        Manage Products
                       </Link>
                     </div>
                   )}

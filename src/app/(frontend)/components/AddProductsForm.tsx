@@ -4,12 +4,12 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import axios from "axios";
 import toast from "react-hot-toast";
-import { Plus, ImagePlus } from "lucide-react";
+import { Plus, ImagePlus, Save } from "lucide-react";
 import Input from "./ui/Input";
 import Button from "./ui/Button";
 import { getErrorMessage } from "@/lib/getApiError";
 
-type ProductFormData = {
+export type ProductFormData = {
   name: string;
   category: string;
   unit: string;
@@ -22,8 +22,23 @@ type Category = {
   name: string;
 };
 
-const AddProductsForm = ({ categories }: { categories: Category[] }) => {
-  //   console.log(categories);
+type Product = {
+  _id: string;
+  name: string;
+  category: string;
+  unit: string;
+  price: number;
+  image: string;
+};
+
+const AddProductsForm = ({
+  categories,
+  product,
+}: {
+  categories: Category[];
+  product?: Product;
+}) => {
+  // console.log(categories);
 
   const [pending, setPending] = useState(false);
 
@@ -33,7 +48,14 @@ const AddProductsForm = ({ categories }: { categories: Category[] }) => {
     watch,
     reset,
     formState: { errors },
-  } = useForm<ProductFormData>();
+  } = useForm<ProductFormData>({
+    defaultValues: {
+      name: product?.name || "",
+      category: product?.category || "",
+      unit: product?.unit || "",
+      price: product?.price?.toString() || "",
+    },
+  });
 
   const selectedImage = watch("image")?.[0];
 
@@ -47,18 +69,37 @@ const AddProductsForm = ({ categories }: { categories: Category[] }) => {
       formData.append("category", data.category);
       formData.append("unit", data.unit);
       formData.append("price", data.price);
-      formData.append("image", data.image[0]);
 
-      const response = await axios.post("/api/admin/add-products", formData);
+      if (data.image?.[0]) {
+        formData.append("image", data.image[0]);
+      } else if (product) {
+        formData.append("image", product.image);
+      }
+
+      const response = product
+        ? await axios.patch(
+            `/api/admin/manage-products/edit/${product._id}`,
+            formData,
+          )
+        : await axios.post("/api/admin/add-products", formData);
 
       toast.success(response.data.message);
-      reset();
+
+      if (!product) {
+        reset();
+      }
     } catch (error) {
       toast.error(getErrorMessage(error));
+      console.log(error);
     } finally {
       setPending(false);
     }
   };
+
+  // Image preview
+  const displayImage = selectedImage
+    ? URL.createObjectURL(selectedImage)
+    : product?.image;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-5">
@@ -143,9 +184,16 @@ const AddProductsForm = ({ categories }: { categories: Category[] }) => {
       </div>
 
       <div>
-        <label className="mb-2 block text-sm font-medium text-gray-700">
-          Product Image
-        </label>
+        <label>Product Image {!product && "*"}</label>
+
+        {/* image preview */}
+        {displayImage && (
+          <img
+            src={displayImage}
+            alt="Product"
+            className="mb-3 h-30 w-full rounded-lg border border-gray-200 object-contain"
+          />
+        )}
 
         <label className="flex cursor-pointer items-center gap-3 rounded-lg border-2 border-dashed border-gray-300 px-4 py-5 transition hover:border-orange-500">
           <ImagePlus size={24} className="shrink-0 text-gray-400" />
@@ -162,7 +210,7 @@ const AddProductsForm = ({ categories }: { categories: Category[] }) => {
             accept="image/png,image/jpeg,image/webp"
             className="hidden"
             {...register("image", {
-              required: "Product image is required",
+              required: product ? false : "Product image is required",
             })}
           />
         </label>
@@ -177,8 +225,15 @@ const AddProductsForm = ({ categories }: { categories: Category[] }) => {
         disabled={pending}
         className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-4 py-3 font-semibold text-white transition hover:bg-orange-600 disabled:opacity-60 cursor-pointer"
       >
-        <Plus size={18} />
-        {pending ? "Adding..." : "Add Product"}
+        {product ? <Save size={18} /> : <Plus size={18} />}
+
+        {pending
+          ? product
+            ? "Updating..."
+            : "Adding..."
+          : product
+            ? "Update Product"
+            : "Add Product"}
       </Button>
     </form>
   );

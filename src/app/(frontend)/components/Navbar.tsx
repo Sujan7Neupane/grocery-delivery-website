@@ -32,6 +32,18 @@ import Button from "./ui/Button";
 import Input from "./ui/Input";
 import { useSelector } from "react-redux";
 import { RootState } from "../../../redux/store";
+import axios from "axios";
+
+type SearchProduct = {
+  _id: string;
+  name: string;
+  category: {
+    name: string;
+  };
+  price: number;
+  unit: string;
+  image: string;
+};
 
 const Navbar = ({ user }: { user: IUser }) => {
   const [showDropdown, setShowDropdown] = useState(false);
@@ -39,6 +51,28 @@ const Navbar = ({ user }: { user: IUser }) => {
   const { cartData } = useSelector((state: RootState) => state.cart);
   // console.log(cartData);
 
+  const [search, setSearch] = useState("");
+  const [searchedProducts, setSearchProducts] = useState<SearchProduct[]>([]);
+  // console.log(searchedProducts);
+
+  const handleSearch = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    setSearch(e.target.value);
+
+    if (!e.target.value.trim()) {
+      setSearchProducts([]);
+      return;
+    }
+
+    try {
+      const response = await axios.get(
+        `/api/products?search=${e.target.value}`,
+      );
+
+      setSearchProducts(response.data.products);
+    } catch (error) {
+      console.log(error);
+    }
+  };
   return (
     <nav className="w-full border-b border-gray-200 bg-white">
       <div className="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8">
@@ -48,16 +82,51 @@ const Navbar = ({ user }: { user: IUser }) => {
           </Link>
 
           {user.role === "USER" && (
-            <div className="order-last w-full md:order-0 md:w-full md:max-w-md md:flex-1">
-              <div className="flex items-center rounded-lg border border-gray-300 px-3">
-                <Search size={19} className="text-gray-400" />
+            <div className="relative order-last w-full md:order-0 md:max-w-md md:flex-1">
+              <Input
+                type="text"
+                placeholder="Search groceries..."
+                value={search}
+                onChange={handleSearch}
+                icon={<Search size={19} />}
+                className="rounded-full border-gray-200 bg-gray-50 py-2.5 focus:border-orange-500 focus:bg-white"
+              />
 
-                <Input
-                  type="text"
-                  placeholder="Search groceries..."
-                  className="w-full px-3 py-2 text-sm outline-none"
-                />
-              </div>
+              {search.trim() && (
+                <div className="absolute left-0 top-full z-50 mt-2 w-full overflow-hidden rounded-xl border border-gray-200 bg-white shadow-lg">
+                  {searchedProducts.length > 0 ? (
+                    searchedProducts.map((product) => (
+                      <Link
+                        href={`/products/${product._id}`}
+                        key={product._id}
+                        className="flex items-center gap-3 border-b border-gray-100 p-3 last:border-0 hover:bg-orange-50"
+                      >
+                        <Image
+                          src={product.image}
+                          alt={product.name}
+                          width={50}
+                          height={50}
+                          className="h-12 w-12 rounded-lg object-cover"
+                        />
+
+                        <div className="flex-1">
+                          <p className="text-sm font-medium text-gray-800">
+                            {product.name}
+                          </p>
+
+                          <p className="text-sm font-semibold text-orange-600">
+                            Rs. {product.price} / {product.unit}
+                          </p>
+                        </div>
+                      </Link>
+                    ))
+                  ) : (
+                    <p className="p-4 text-center text-sm text-gray-500">
+                      No products found.
+                    </p>
+                  )}
+                </div>
+              )}
             </div>
           )}
 

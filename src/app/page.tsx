@@ -8,6 +8,7 @@ import UserPage from "./(frontend)/pages/UserPage";
 import DeliveryPage from "./(frontend)/pages/DeliveryPage";
 import AdminPage from "./(frontend)/pages/AdminPage";
 import GeoUpdater from "./(frontend)/components/GeoUpdater";
+import Footer from "./(frontend)/components/Footer";
 
 export default async function Home() {
   const session = await auth();
@@ -43,6 +44,7 @@ export default async function Home() {
       ) : (
         <AdminPage />
       )}
+      <Footer />
     </>
   );
 }

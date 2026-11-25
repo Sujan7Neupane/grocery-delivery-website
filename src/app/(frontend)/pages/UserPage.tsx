@@ -3,11 +3,16 @@ import { dbConnect } from "../../../lib/dbConnect";
 import CategorySlider from "../components/CategorySlider";
 import Container from "../components/Container";
 import HeroSection from "../components/HeroSection";
-import ProductCard from "../components/ProductCard";
+import ProductList from "../components/ProductList";
 
 const UserPage = async () => {
   await dbConnect();
-  const products = await Product.find({}).populate("category", "name").lean();
+  const LIMIT = 4;
+  const products = await Product.find({})
+    .populate("category", "name")
+    .sort({ createdAt: -1, _id: -1 })
+    .limit(LIMIT + 1)
+    .lean();
   // console.log(products);
 
   return (
@@ -15,11 +20,10 @@ const UserPage = async () => {
       <Container>
         <HeroSection />
         <CategorySlider />
-        <div className="grid grid-cols-2 gap-5 px-4 sm:grid-cols-3 lg:grid-cols-3 xl:grid-cols-4 mt-5">
-          {products.map((p) => (
-            <ProductCard key={p._id} product={p} />
-          ))}
-        </div>
+        <ProductList
+          initialProducts={JSON.parse(JSON.stringify(products.slice(0, LIMIT)))}
+          hasMore={products.length > LIMIT}
+        />
       </Container>
     </div>
   );

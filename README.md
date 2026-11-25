@@ -1,36 +1,140 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GROSDOOR
 
-## Getting Started
+A simple grocery delivery platform, like a small version of Instacart or Blinkit. Admins manage products and orders. Delivery riders drop the orders off.
 
-First, run the development server:
+![grosdoor banner](/screenshots/home.png)
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+## Screenshots
+
+| Home                           | Products                               | Product Details                                      |
+| ------------------------------ | -------------------------------------- | ---------------------------------------------------- |
+| ![Home](/screenshots/home.png) | ![Products](/screenshots/products.png) | ![Product Details](/screenshots/product-details.png) |
+
+### Dashboards
+
+| Delivery Person Dashboard                                | Admin                                      |
+| -------------------------------------------------------- | ------------------------------------------ |
+| ![Delivery Person Dashboard](/screenshots/delivery_.png) | ![Admin Dashboard](/screenshots/admin.png) |
+
+## What can each user do?
+
+**Delivery Rider**
+- Log in
+- See assigned orders
+- Update delivery status (Picked Up, On the Way, Delivered)
+
+**Admin**
+- Add, edit, and delete products and categories
+- Manage stock
+- View all orders and assign riders
+- Update order status (Placed, Packed, Out for Delivery, Delivered, Cancelled)
+- Disable or delete users
+
+## Tech Stack
+
+- **Framework:** Next.js (React), frontend and backend in one app
+- **Styling:** Tailwind CSS
+- **API:** Next.js Route Handlers 
+- **Database:** MongoDB (Mongoose)
+- **Login:** JWT + cookies
+- **File uploads:** Cloudinary
+
+## Main Data (MongoDB)
+
+- **User**: name, email, password, role, address, isActive
+- **Category**: name, image
+- **Product**: name, description, price, image, stock, unit, category
+- **Cart**: user, items (product, quantity)
+- **Order**: user, items, address, totalPrice, paymentMethod, status, rider
+
+## Folder Structure
+
+```
+grosdoor/
+├── src/
+│   ├── app/          (pages and API routes)
+│   ├── components/   (reusable UI)
+│   ├── models/       (Mongoose models)
+│   ├── lib/          (database, auth, helpers)
+│   └── screenshots/  (images used in this README)
+└── public/           (static files)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## How to Run
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+```bash
+# Get the code
+git clone https://github.com/Sujan7Neupane/grocery-delivery-website.git
+cd grocery-delivery-website
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+# Install and start (frontend and backend run together)
+npm install
+npm run dev
+```
 
-## Learn More
+Open `http://localhost:3000` in your browser.
 
-To learn more about Next.js, take a look at the following resources:
+## Environment Variables
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Create a `.env` file in the project root:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```
+MONGODB_URL=''
+DB_NAME=""
+AUTH_SECRET=""
 
-## Deploy on Vercel
+GOOGLE_CLIENT_ID=""
+GOOGLE_CLIENT_SECRET=""
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+CLOUDINARY_CLOUD_NAME=
+CLOUDINARY_API_KEY=
+CLOUDINARY_API_SECRET=
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+ESEWA_PRODUCT_CODE="EPAYTEST"
+ESEWA_SECRET_KEY="8gBm/:&EnhH.1/q"
+ESEWA_PAYMENT_URL="https://rc-epay.esewa.com.np/api/epay/main/v2/form"
+APP_URL="http://localhost:3000"
+
+NEXT_BASE_URL=http://localhost:3000
+NEXT_PUBLIC_SOCKET_URL=http://localhost:4000
+
+SOCKET_SERVER_URL=http://localhost:4000
+
+GEMINI_API_KEY=
+
+SMTP_USER=""
+SMTP_PASS=""
+
+SEED_ADMIN_NAME=""
+SEED_ADMIN_EMAIL=""
+SEED_ADMIN_PASSWORD=""
+```
+
+## Plan
+
+1. Project setup
+2. Login and register
+3. User profile and addresses
+4. Categories and products
+5. Product search, filters, and pagination
+6. Cart
+7. Orders and checkout
+8. Rider delivery flow
+9. Admin tools
+10. Dashboards
+11. Online payments
+12. Live map tracking
+13. AI recommendations
+14. Real-time chat between customer and rider
+
+## Future Improvements
+
+1. Ratings and reviews
+2. Discount codes
+3. Delivery time slots
+4. Email and SMS notifications
+5. Multiple stores
+6. Refunds
+7. Multi-language support
+8. A mobile app
+9. Docker and CI/CD

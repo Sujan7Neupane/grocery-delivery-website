@@ -1,10 +1,11 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import crypto from "crypto";
 import { dbConnect } from "@/lib/dbConnect";
 import { Order } from "@/app/(backend)/models/order.models";
 
 export async function GET(request: NextRequest) {
   try {
+    await connection();
     await dbConnect();
 
     const data = request.nextUrl.searchParams.get("data");

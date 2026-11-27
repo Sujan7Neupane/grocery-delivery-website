@@ -1,10 +1,11 @@
 import { auth } from "../../../../../auth";
 import { dbConnect } from "../../../../../lib/dbConnect";
 import DeliveryAssignment from "../../../models/deliveryAssignement.models";
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 
 export async function GET() {
   try {
+    await connection();
     await dbConnect();
 
     const session = await auth();

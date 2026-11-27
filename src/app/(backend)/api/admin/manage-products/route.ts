@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { connection, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import { Product } from "../../../models/product.models";
 import { auth } from "@/auth";
@@ -14,6 +14,7 @@ export async function GET() {
       );
     }
 
+    await connection();
     await dbConnect();
 
     const products = await Product.find()

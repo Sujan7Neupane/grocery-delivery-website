@@ -1,9 +1,10 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { auth } from "../../../../auth";
 import { User } from "../../models/user.models";
 
 export async function GET(req: NextRequest) {
   try {
+    await connection();
     const session = await auth();
     if (!session?.user?.id) {
       return NextResponse.json({ message: "Unauthorized!" }, { status: 401 });

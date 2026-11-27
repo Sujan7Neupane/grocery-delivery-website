@@ -15,7 +15,9 @@ interface Props {
   }>;
 }
 
-const EditProductContent = async ({ productId }: { productId: string }) => {
+const EditProductContent = async ({ params }: Props) => {
+  const { productId } = await params;
+
   await connection();
   await dbConnect();
 
@@ -49,9 +51,7 @@ const EditProductContent = async ({ productId }: { productId: string }) => {
   );
 };
 
-const EditProduct = async ({ params }: Props) => {
-  const { productId } = await params;
-
+const EditProduct = ({ params }: Props) => {
   return (
     <div className="min-h-screen bg-gray-50 px-4 py-10 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-2xl">
@@ -73,7 +73,7 @@ const EditProduct = async ({ params }: Props) => {
 
         <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm sm:p-8">
           <Suspense fallback={<p>Loading product details...</p>}>
-            <EditProductContent productId={productId} />
+            <EditProductContent params={params} />
           </Suspense>
         </div>
       </div>

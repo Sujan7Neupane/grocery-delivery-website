@@ -1,4 +1,4 @@
-import { NextRequest, NextResponse } from "next/server";
+import { connection, NextRequest, NextResponse } from "next/server";
 import { dbConnect } from "@/lib/dbConnect";
 import Product from "@/app/(backend)/models/product.models";
 
@@ -6,6 +6,7 @@ const LIMIT = 4;
 
 export async function GET(req: NextRequest) {
   try {
+    await connection();
     await dbConnect();
 
     const search = req.nextUrl.searchParams.get("search") || "";

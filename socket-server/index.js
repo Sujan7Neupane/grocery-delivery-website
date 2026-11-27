@@ -12,7 +12,9 @@ app.use(express.json());
 
 const io = new Server(server, {
   cors: {
-    origin: process.env.NEXT_BASE_URL,
+    origin: [process.env.NEXT_BASE_URL, "http://localhost:3000"].filter(
+      Boolean,
+    ),
     methods: ["GET", "POST"],
   },
 });

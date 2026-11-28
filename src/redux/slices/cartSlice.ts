@@ -101,6 +101,10 @@ const cartSlice = createSlice({
       state.shippingCharge = 0;
       state.totalPrice = 0;
     },
+    setCartData: (state, action: PayloadAction<CartItem[]>) => {
+      state.cartData = action.payload;
+      updateCart(state);
+    },
   },
 });
 
@@ -112,5 +116,6 @@ export const {
   setShippingAddress,
   setPaymentMethod,
   clearCart,
+  setCartData,
 } = cartSlice.actions;
 export default cartSlice.reducer;

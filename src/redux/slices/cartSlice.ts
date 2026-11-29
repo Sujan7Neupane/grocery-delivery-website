@@ -3,6 +3,7 @@ import { updateCart } from "../../lib/cartUtils";
 
 export interface ShippingAddress {
   fullname: string;
+  mobileNum: string;
   address: string;
   city: string;
   state: string;
@@ -38,6 +39,7 @@ const initialState: ICartSlice = {
     city: "",
     state: "",
     postalCode: "",
+    mobileNum: "",
   },
   paymentMethod: "cod",
   itemPrice: 0,

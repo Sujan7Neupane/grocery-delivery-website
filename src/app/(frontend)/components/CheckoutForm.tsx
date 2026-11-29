@@ -24,6 +24,7 @@ const CheckoutForm = ({
   // console.log(cartData);
   const { userData } = useSelector((state: RootState) => state.user);
   // console.log(userData);
+  // console.log(userData?.mobileNum);
 
   const { shippingAddress } = useSelector((state: RootState) => state.cart);
   // console.log("Shipping Address: ", shippingAddress);
@@ -31,7 +32,6 @@ const CheckoutForm = ({
   //   location longitude and latitude
   // const [position, setPosition] = useState<[number, number] | null>(null);
 
-  //   TODO:location
   // console.log(position);
   const [searchQuery, setSearchQuery] = useState("");
   const [searchLoading, setSearchLoading] = useState(false);
@@ -96,11 +96,10 @@ const CheckoutForm = ({
           name="name"
           placeholder="Full Name"
           required
-          value={userData?.name ?? ""}
+          value={shippingAddress.fullname || userData?.name?.toString() || ""}
           onChange={(e) =>
             dispatch(
               setShippingAddress({
-                ...shippingAddress,
                 fullname: e.target.value,
               }),
             )
@@ -110,7 +109,18 @@ const CheckoutForm = ({
         <input
           type="tel"
           name="phone"
-          defaultValue={userData?.mobileNum ?? ""}
+          value={
+            userData?.mobileNum?.toString() ??
+            shippingAddress.mobileNum?.toString() ??
+            ""
+          }
+          onChange={(e) =>
+            dispatch(
+              setShippingAddress({
+                mobileNum: e.target.value,
+              }),
+            )
+          }
           placeholder="Phone Number"
           required
           className="w-full rounded-lg border border-gray-300 px-4 py-3 outline-none focus:border-orange-500"

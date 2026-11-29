@@ -8,7 +8,7 @@ const OrderStatusSocketListener = ({ userId }: { userId: string }) => {
   const router = useRouter();
 
   useEffect((): any => {
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL!, {
+    const socket = io(process.env.SOCKET_URL!, {
       transports: ["websocket"],
     });
 

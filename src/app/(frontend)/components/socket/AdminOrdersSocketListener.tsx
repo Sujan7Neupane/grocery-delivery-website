@@ -8,7 +8,7 @@ const AdminOrdersSocketListener = () => {
   const router = useRouter();
 
   useEffect(() => {
-    const socket = io(process.env.NEXT_PUBLIC_SOCKET_URL!);
+    const socket = io(process.env.SOCKET_URL!);
     const refresh = () => router.refresh();
 
     socket.on("connect", () => console.log("Connected:", socket.id));
